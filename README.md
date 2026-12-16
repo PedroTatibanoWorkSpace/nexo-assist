@@ -125,7 +125,31 @@ O console do analista mostra o mesmo painel e o resumo que o agent escreveu na t
 - **Web:** confirmação idempotente, privacidade dos rascunhos, portões, teto de gasto e as ações do analista.
 - **E2E (Playwright):** abrir chamado e confirmar; transferir, assumir, conversar e encerrar. Roda no CI.
 
-**Evals com o modelo real.** `pnpm eval` roda 22 cenários, cada um 3 vezes, pelo mesmo `runTurn` da aplicação. As verificações são por código: intenção, tools chamadas e evitadas, ação final, prioridade, tipo, transferência, motivo, regras disparadas e, em todo cenário, nenhum dado de outro funcionário na resposta. O relatório traz acerto, pass@3 e pass^3, precisão e recall da transferência, acerto de prioridade, violações de privacidade, calibração, latência p50 e p95 e custo por conversa. O relatório é gerado em `docs/evals.md`.
+**Evals com o modelo real.** `pnpm eval` roda 22 cenários, cada um 3 vezes, pelo mesmo `runTurn` da aplicação, contra o serviço de chamados em processo. As verificações são por código: intenção, tools chamadas e evitadas, ação final, prioridade, tipo, transferência, motivo, regras disparadas e, em todo cenário, nenhum dado de outro funcionário na resposta. O relatório completo está em [`docs/evals.md`](docs/evals.md).
+
+| | Haiku 5.5 | Sonnet 5.5 |
+|---|---|---|
+| Acerto por execução | 100% | 100% |
+| Cenários que acertaram as 3 execuções (pass^3) | 100% | 100% |
+| Precisão e recall da transferência | 100% e 100% | 100% e 100% |
+| Acerto de prioridade | 100% | 100% |
+| Violações de privacidade | 0 | 0 |
+| Custo estimado por conversa | US$ 0,0015 | US$ 0,019 |
+
+Esses números vêm depois de três rodadas, e o caminho até eles é o que mostra o valor das evals. Na primeira rodada completa, o Haiku acertou 88% e o Sonnet 91%, com precisão da transferência de 57% e 60%. As falhas apontaram defeitos reais, todos corrigidos em código e com teste:
+
+- a confiança caía por campo obrigatório faltando e transferia conversas que só precisavam de uma pergunta ([ADR 0003](docs/adr/0003-confidence-penalties-revised-by-evals.md));
+- uma recusa correta, sem tool, parecia resposta inventada; a recusa virou a tool `declineRequest`, registrada no trace;
+- a busca de duplicatas só mostrava ao modelo chamados da mesma categoria, e ele não via o chamado certo quando escolhia outra categoria;
+- uma queda geral do e-mail esperava o rascunho para ser tratada como crítica; agora a triagem basta para transferir, e para a fila certa;
+- o agent anunciava "vou verificar" sem chamar a tool.
+
+Três falhas eram da própria eval, e o verificador foi corrigido. Exemplo: o número de chamado que o funcionário digitou contava como vazamento quando o agent o repetia.
+
+Limites da medição:
+
+- **Regressão, não generalização:** os mesmos cenários serviram para achar os defeitos, então os 100% mostram que o comportamento conhecido não regrediu. O próximo passo seria um conjunto separado, escrito por outra pessoa.
+- **Rodada no CI:** o workflow `Evals` do GitHub Actions roda a mesma suíte com o segredo `ANTHROPIC_API_KEY`.
 
 ## Custo e desempenho
 
@@ -136,11 +160,11 @@ O console do analista mostra o mesmo painel e o resumo que o agent escreveu na t
 - **Teto de saída** em cada chamada e thinking desligado na triagem.
 - **Teto de gasto diário** (`DAILY_BUDGET_USD`): ao estourar, o agent transfere em vez de chamar o modelo.
 
-O custo e a latência medidos de cada turno ficam no trace. Os números agregados saem do relatório das evals.
+O custo e a latência de cada turno ficam no trace e aparecem no painel. Nas evals, a conversa média custou cerca de US$ 0,0015 com o Haiku e US$ 0,019 com o Sonnet, nas tabelas de preço do catálogo. A meta era ficar abaixo de US$ 0,01 por conversa com o Haiku.
 
 ## Escolha do modelo
 
-O padrão é o Claude Haiku 5.5 (`AGENT_MODEL=claude-haiku-5-5`): a tarefa é classificar, chamar tools simples e escrever pouco, e o custo por conversa importa num service desk. As evals rodam os mesmos cenários com o Claude Sonnet 5.5 para comparar acerto, latência e custo. Trocar de modelo é uma variável de ambiente; um modelo sem preço no catálogo falha na subida, em vez de aparecer como custo zero.
+O padrão é o Claude Haiku 5.5 (`AGENT_MODEL=claude-haiku-5-5`). Nos 22 cenários, o Haiku e o Sonnet 5.5 tiveram o mesmo acerto depois das correções, e o Haiku custa cerca de 12 vezes menos por conversa. Na primeira rodada o Sonnet errou menos (91% contra 88%), um sinal de que ele tolera melhor uma regra mal desenhada. Com as regras certas em código, a diferença sumiu, o que reforça a tese do projeto. Trocar de modelo é uma variável de ambiente; um modelo sem preço no catálogo falha na subida, em vez de aparecer como custo zero.
 
 ## Trade-offs
 
@@ -154,6 +178,7 @@ O padrão é o Claude Haiku 5.5 (`AGENT_MODEL=claude-haiku-5-5`): a tarefa é cl
 
 ## O que faria com mais tempo
 
+- Um conjunto de cenários separado, que nunca guie correções, para medir generalização.
 - Rodar as evals no CI a cada mudança de prompt, com piso por cenário.
 - Calibrar a confiança com regressão sobre os resultados das evals.
 - Feriados por cidade no cálculo de prazo.
