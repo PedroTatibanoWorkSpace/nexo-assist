@@ -14,7 +14,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "knip": "knip",
-    "check": "pnpm lint && pnpm typecheck && pnpm knip && pnpm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm knip && pnpm test",
+    "db:reset": "turbo run db:reset"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

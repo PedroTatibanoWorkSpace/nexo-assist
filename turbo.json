@@ -13,6 +13,9 @@
     "typecheck": {},
     "test": {
       "outputs": ["coverage/**"]
+    },
+    "db:reset": {
+      "cache": false
     }
   }
 }
