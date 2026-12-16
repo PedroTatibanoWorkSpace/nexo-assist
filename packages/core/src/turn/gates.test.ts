@@ -30,11 +30,10 @@ describe("R9 message limit per session", () => {
     });
   });
 
-  it("refuses the 31st message and offers an analyst", () => {
+  it("hands the 31st message to an analyst instead of the model", () => {
     expect(evaluateGates({ ...withAgent, messagesSent: 30 })).toMatchObject({
-      outcome: "refuse",
+      outcome: "hand_off",
       rule: "R9",
-      offersAnalyst: true,
     });
   });
 });
