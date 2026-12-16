@@ -23,7 +23,8 @@ export const ticketStatusSchema = z.enum([
 ]);
 export type TicketStatus = z.infer<typeof ticketStatusSchema>;
 
-export const ticketRefSchema = z.string().regex(/^(INC|REQ)-\d{5}$/);
+export const ticketRefPattern = /^(INC|REQ)-\d{5}$/;
+export const ticketRefSchema = z.string().regex(ticketRefPattern);
 export type TicketRef = z.infer<typeof ticketRefSchema>;
 
 export const ticketSchema = z.object({

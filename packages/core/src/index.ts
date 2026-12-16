@@ -15,6 +15,7 @@ export {
   computeDueAt,
   computeHandoffDueAt,
   type Deadline,
+  describeHandoffResponseTime,
   describePriorityResponseTime,
 } from "./deadline/deadline";
 export {
@@ -72,6 +73,7 @@ export {
   type TicketStatus,
   type TicketType,
   ticketCategorySchema,
+  ticketRefPattern,
   ticketRefSchema,
   ticketSchema,
   ticketStatusLabels,
@@ -86,7 +88,7 @@ export {
   type TicketDraftAssessment,
   type TicketDraftInput,
 } from "./ticket/ticket-draft";
-export { type Intent, intents, type Triage } from "./triage/triage";
+export { type Intent, intentLabels, intents, type Triage } from "./triage/triage";
 export { evaluateGates, type GateDecision } from "./turn/gates";
 export {
   type ConfidenceContext,

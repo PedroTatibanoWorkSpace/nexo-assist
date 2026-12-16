@@ -26,3 +26,14 @@ export type Triage = {
   rationale: string;
   conversationSummary: string;
 };
+
+export const intentLabels: Record<Intent, string> = {
+  question: "Dúvida de TI",
+  ticket_status: "Consulta de chamado",
+  add_info: "Complementar chamado",
+  new_ticket: "Problema ou pedido novo",
+  talk_to_human: "Falar com um analista",
+  out_of_scope: "Fora do escopo de TI",
+  smalltalk: "Conversa",
+  unclear: "Pedido não ficou claro",
+};

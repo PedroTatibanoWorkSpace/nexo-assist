@@ -44,3 +44,7 @@ export function assessDeadline(
 function isClockRunning(status: Ticket["status"]): boolean {
   return policy.slaRunningStatuses.some((running) => running === status);
 }
+
+export function describeHandoffResponseTime(): string {
+  return describeResponseTime(policy.handoffResponseTime);
+}

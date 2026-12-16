@@ -4,6 +4,7 @@ import {
   prioritySchema,
   queueSchema,
   ticketCategorySchema,
+  ticketRefPattern,
   ticketRefSchema,
   ticketStatusSchema,
   ticketTypeSchema,
@@ -41,7 +42,10 @@ export const ticketEventResponseSchema = z
   .openapi("TicketEvent");
 
 export const ticketRefParamSchema = z.object({
-  ref: ticketRefSchema.openapi({ param: { name: "ref", in: "path" }, example: "INC-20311" }),
+  ref: z
+    .string()
+    .regex(ticketRefPattern)
+    .openapi({ param: { name: "ref", in: "path" }, example: "INC-20311" }),
 });
 
 export const listTicketsQuerySchema = z.object({
