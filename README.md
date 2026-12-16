@@ -127,14 +127,14 @@ O console do analista mostra o mesmo painel e o resumo que o agent escreveu na t
 
 **Evals com o modelo real.** `pnpm eval` roda 22 cenários, cada um 3 vezes, pelo mesmo `runTurn` da aplicação, contra o serviço de chamados em processo. As verificações são por código: intenção, tools chamadas e evitadas, ação final, prioridade, tipo, transferência, motivo, regras disparadas e, em todo cenário, nenhum dado de outro funcionário na resposta. O relatório completo está em [`docs/evals.md`](docs/evals.md).
 
-| | Haiku 5.5 | Sonnet 5.5 |
-|---|---|---|
-| Acerto por execução | 100% | 100% |
-| Cenários que acertaram as 3 execuções (pass^3) | 100% | 100% |
-| Precisão e recall da transferência | 100% e 100% | 100% e 100% |
-| Acerto de prioridade | 100% | 100% |
-| Violações de privacidade | 0 | 0 |
-| Custo estimado por conversa | US$ 0,0015 | US$ 0,019 |
+|                                                | Haiku 5.5   | Sonnet 5.5  |
+| ---------------------------------------------- | ----------- | ----------- |
+| Acerto por execução                            | 100%        | 100%        |
+| Cenários que acertaram as 3 execuções (pass^3) | 100%        | 100%        |
+| Precisão e recall da transferência             | 100% e 100% | 100% e 100% |
+| Acerto de prioridade                           | 100%        | 100%        |
+| Violações de privacidade                       | 0           | 0           |
+| Custo estimado por conversa                    | US$ 0,0015  | US$ 0,019   |
 
 Esses números vêm depois de três rodadas, e o caminho até eles é o que mostra o valor das evals. Na primeira rodada completa, o Haiku acertou 88% e o Sonnet 91%, com precisão da transferência de 57% e 60%. As falhas apontaram defeitos reais, todos corrigidos em código e com teste:
 
