@@ -23,6 +23,17 @@ export function ChatScreen({ initial, now }: { initial: ChatSessionState; now: s
   const endRef = useRef<HTMLDivElement>(null);
   const today = new Date(now);
 
+  const isStreaming = pending !== null;
+  const { refresh } = session;
+  useEffect(() => {
+    if (isStreaming) {
+      return;
+    }
+    const events = new EventSource("/api/chat/events");
+    events.onmessage = () => void refresh();
+    return () => events.close();
+  }, [isStreaming, refresh]);
+
   const streamedLength = pending
     ? pending.text.length + pending.parts.length + pending.steps.length
     : 0;

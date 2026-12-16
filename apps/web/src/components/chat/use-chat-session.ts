@@ -7,6 +7,7 @@ import {
   type ConversationState,
   type DraftStatus,
   draftDecisionSchema,
+  employeeChatSchema,
   type TimelineEntry,
 } from "@/conversation/chat-contract";
 import type { DraftEdit } from "./parts/draft-card";
@@ -117,7 +118,18 @@ export function useChatSession(initial: ChatSessionState) {
     return response.ok ? null : "Não consegui salvar a edição. Confira os campos.";
   }, []);
 
-  return { conversation, timeline, drafts, pending, notice, send, decideDraft, editDraft };
+  const refresh = useCallback(async () => {
+    const response = await fetch("/api/chat/state", { cache: "no-store" });
+    if (!response.ok) {
+      return;
+    }
+    const state = employeeChatSchema.parse(await response.json());
+    setConversation(state.conversation);
+    setTimeline(state.timeline);
+    setDrafts(state.drafts);
+  }, []);
+
+  return { conversation, timeline, drafts, pending, notice, send, decideDraft, editDraft, refresh };
 }
 
 function registerDrafts(

@@ -49,8 +49,17 @@ const draftStateSchema = z.object({
 });
 export type DraftStatus = z.infer<typeof draftStateSchema>;
 
-export type TimelineEntry =
-  { kind: "message"; message: ChatMessage } | { kind: "event"; event: ConversationEventEntry };
+const timelineEntrySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("message"), message: chatMessageSchema }),
+  z.object({ kind: z.literal("event"), event: conversationEventSchema }),
+]);
+export type TimelineEntry = z.infer<typeof timelineEntrySchema>;
+
+export const employeeChatSchema = z.object({
+  conversation: conversationStateSchema.nullable(),
+  timeline: z.array(timelineEntrySchema),
+  drafts: z.record(z.string(), draftStateSchema),
+});
 
 export const chatStreamEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("accepted"), message: chatMessageSchema }),
