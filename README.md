@@ -4,6 +4,10 @@ Agente de atendimento para o service desk de TI da Nexo, uma empresa fictícia. 
 
 A ideia que guia o projeto: **o modelo interpreta e propõe; o código decide o que é permitido.** Toda regra do service desk que dá para verificar por código é verificada por código e tem teste. O modelo fica com o que exige linguagem: entender o pedido, extrair dados, julgar se dois problemas são o mesmo e redigir a resposta. Cada resposta mostra o que o agent entendeu, o que fez, que regras valeram, com que confiança e quanto custou.
 
+![Chat do funcionário com o rascunho de chamado aguardando confirmação](docs/screenshots/chat-draft.png)
+
+![Console do analista com a conversa transferida e o resumo do agent](docs/screenshots/console.png)
+
 ## Como rodar
 
 Requisitos: Node 24 e pnpm 10.
@@ -114,6 +118,8 @@ Acima de cada resposta, os selos mostram as ações. "Ver decisão" abre o trace
 - **Custo e tempo:** tokens, cache, US$, latência, modelo e versão do prompt.
 
 O console do analista mostra o mesmo painel e o resumo que o agent escreveu na transferência.
+
+![Painel de decisão de um turno que montou o rascunho](docs/screenshots/decision-panel.png)
 
 ## Como garanti a qualidade das decisões
 
