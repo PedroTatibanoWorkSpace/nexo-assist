@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { EmployeeSidebar } from "@/components/shell/employee-sidebar";
+import { MobileBar } from "@/components/shell/mobile-bar";
 import { requireEmployee } from "@/server/auth/access";
 
 export default async function EmployeeLayout({ children }: { children: ReactNode }) {
@@ -7,7 +8,10 @@ export default async function EmployeeLayout({ children }: { children: ReactNode
   return (
     <div className="flex h-dvh overflow-hidden">
       <EmployeeSidebar name={employee.name} email={employee.email} />
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileBar />
+        {children}
+      </div>
     </div>
   );
 }

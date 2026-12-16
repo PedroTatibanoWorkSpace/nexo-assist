@@ -6,7 +6,7 @@ import { SidebarNav } from "./sidebar-nav";
 
 export function EmployeeSidebar({ name, email }: { name: string; email: string }) {
   return (
-    <aside className="flex w-[220px] shrink-0 flex-col border-r border-line bg-white px-3 pt-6 pb-4">
+    <aside className="hidden w-[220px] shrink-0 flex-col border-r border-line bg-white px-3 pt-6 pb-4 md:flex">
       <NexoLogo className="mb-7 px-2.5 text-[17px]" />
       <SidebarNav />
       <div className="mt-auto space-y-3 border-t border-line pt-4">

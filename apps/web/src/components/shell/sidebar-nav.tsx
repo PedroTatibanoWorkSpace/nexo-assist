@@ -10,10 +10,10 @@ const links = [
   { href: "/perfil", label: "Meu perfil", icon: UserRound },
 ] as const;
 
-export function SidebarNav() {
+export function SidebarNav({ isCompact = false }: { isCompact?: boolean }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Principal" className="space-y-1">
+    <nav aria-label="Principal" className={isCompact ? "flex gap-1" : "space-y-1"}>
       {links.map(({ href, label, icon: Icon }) => {
         const isActive = pathname === href;
         return (
@@ -27,7 +27,7 @@ export function SidebarNav() {
             )}
           >
             <Icon className="size-[18px]" strokeWidth={1.75} />
-            {label}
+            <span className={isCompact ? "sr-only" : undefined}>{label}</span>
           </Link>
         );
       })}

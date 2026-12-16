@@ -66,7 +66,7 @@ export function ChatScreen({ initial, now }: { initial: ChatSessionState; now: s
         aside={<ConversationStatusBadge conversation={conversation} />}
       />
       <main className="flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 overflow-y-auto px-6">
+        <div className="flex-1 overflow-y-auto px-4 md:px-6">
           <div aria-live="polite" className="mx-auto flex max-w-[774px] flex-col gap-5 py-10">
             {timeline.length === 0 && !pending ? (
               <EmptyState onPick={(text) => void session.send(text)} />
@@ -98,7 +98,7 @@ export function ChatScreen({ initial, now }: { initial: ChatSessionState; now: s
             <div ref={endRef} />
           </div>
         </div>
-        <div className="mx-auto w-full max-w-[774px] px-6 pb-4">
+        <div className="mx-auto w-full max-w-[774px] px-4 pb-4 md:px-6">
           {session.notice ? (
             <p
               role="alert"

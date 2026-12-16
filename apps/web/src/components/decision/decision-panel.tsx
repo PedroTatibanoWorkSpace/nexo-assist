@@ -43,7 +43,7 @@ export function DecisionPanel({ trace }: { trace: DecisionTrace }) {
           {isOpen ? "Esconder decisão" : "Ver decisão"}
         </span>
         <span className="font-mono text-[12px] tabular-nums">
-          · {confidence} · {seconds} s
+          · {confidence} · {timing}
         </span>
       </button>
       {isOpen ? (
