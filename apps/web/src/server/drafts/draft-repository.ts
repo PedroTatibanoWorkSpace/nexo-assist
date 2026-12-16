@@ -1,8 +1,8 @@
 import type { DraftStore } from "@nexo/agent";
 import type { DraftState } from "@nexo/core";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { AppDatabase } from "../database/open-database";
-import { drafts } from "../database/schema";
+import { conversationEvents, drafts } from "../database/schema";
 import { type DraftPayload, draftPayloadSchema, toDraftPayload } from "./draft-payload";
 
 export type StoredDraft = {
@@ -26,20 +26,24 @@ export function createDraftRepository(database: AppDatabase) {
   return {
     storeFor(conversationId: string, now: () => Date): DraftStore {
       return {
-        save: async (proposal) => {
-          const row = database
-            .insert(drafts)
-            .values({
-              conversationId,
-              kind: proposal.kind,
-              payload: toDraftPayload(proposal),
-              status: "pending",
-              createdAt: now(),
-            })
-            .returning({ id: drafts.id })
-            .get();
-          return draftLabel(row.id);
-        },
+        save: async (proposal) =>
+          database.transaction((transaction) => {
+            const row = transaction
+              .insert(drafts)
+              .values({
+                conversationId,
+                kind: proposal.kind,
+                payload: toDraftPayload(proposal),
+                status: "pending",
+                createdAt: now(),
+              })
+              .returning({ id: drafts.id })
+              .get();
+            if (proposal.kind === "create") {
+              supersedePendingCreates(transaction, conversationId, row.id, now());
+            }
+            return draftLabel(row.id);
+          }),
       };
     },
 
@@ -71,6 +75,43 @@ export function createDraftRepository(database: AppDatabase) {
         .run();
     },
   };
+}
+
+function supersedePendingCreates(
+  transaction: Pick<AppDatabase, "select" | "update" | "insert">,
+  conversationId: string,
+  newerId: number,
+  now: Date,
+): void {
+  const older = transaction
+    .select({ id: drafts.id })
+    .from(drafts)
+    .where(
+      and(
+        eq(drafts.conversationId, conversationId),
+        eq(drafts.kind, "create"),
+        eq(drafts.status, "pending"),
+        ne(drafts.id, newerId),
+      ),
+    )
+    .all();
+  for (const { id } of older) {
+    transaction
+      .update(drafts)
+      .set({ status: "cancelled", decidedAt: now })
+      .where(eq(drafts.id, id))
+      .run();
+    transaction
+      .insert(conversationEvents)
+      .values({
+        conversationId,
+        kind: "draft_cancelled",
+        actorId: null,
+        detail: `Rascunho ${draftLabel(id)} substituído pelo ${draftLabel(newerId)}`,
+        createdAt: now,
+      })
+      .run();
+  }
 }
 
 function toStoredDraft(row: typeof drafts.$inferSelect): StoredDraft {

@@ -96,6 +96,19 @@ describe("R2 confirming a draft", () => {
   });
 });
 
+describe("one pending ticket draft per conversation", () => {
+  it("cancels the older draft when the agent proposes a new one", async () => {
+    const chat = await harness(draftPlaybook);
+    const ana = chat.employee("employee-ana");
+    await chat.send(ana, "Só eu.");
+    await chat.send(ana, "E tenho reunião às 14h.");
+    expect(await confirmDraft(ana, "D-1", chat.dependencies)).toMatchObject({ status: "rejected" });
+    expect(await confirmDraft(ana, "D-2", chat.dependencies)).toMatchObject({
+      status: "confirmed",
+    });
+  });
+});
+
 describe("R6 privacy in the web app", () => {
   it("does not let another employee see or confirm Ana's draft", async () => {
     const chat = await harness(draftPlaybook);
