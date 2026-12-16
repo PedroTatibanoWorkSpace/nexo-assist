@@ -4,16 +4,17 @@ import {
   TicketServiceUnavailableError,
   type TicketsClient,
 } from "@nexo/tickets-client";
+import type { ConversationEventEntry } from "@/conversation/chat-contract";
 import type { SessionUser } from "../auth/session";
 import { createConversationRepository } from "../conversations/conversation-repository";
-import { type ConversationEventView, viewEvent } from "../conversations/conversation-views";
+import { viewEvent } from "../conversations/conversation-views";
 import type { AppDatabase } from "../database/open-database";
 import type { DraftPayload } from "./draft-payload";
 import { createDraftRepository, parseDraftLabel, type StoredDraft } from "./draft-repository";
 
 export type DraftDecision =
-  | { status: "confirmed"; ticketRef: TicketRef; event: ConversationEventView | null }
-  | { status: "cancelled"; event: ConversationEventView }
+  | { status: "confirmed"; ticketRef: TicketRef; event: ConversationEventEntry | null }
+  | { status: "cancelled"; event: ConversationEventEntry }
   | { status: "not_found" }
   | { status: "rejected"; message: string }
   | { status: "unavailable"; message: string };

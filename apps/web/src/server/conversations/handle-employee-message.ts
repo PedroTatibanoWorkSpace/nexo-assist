@@ -1,25 +1,15 @@
-import { handOffWithoutModel, type ResolvedModel, runTurn, type TurnEvent } from "@nexo/agent";
+import { handOffWithoutModel, type ResolvedModel, runTurn } from "@nexo/agent";
 import { type DecisionTrace, evaluateGates, routeHandoff } from "@nexo/core";
 import type { TicketsClient } from "@nexo/tickets-client";
+import type { ChatMessage, ChatStreamEvent } from "@/conversation/chat-contract";
 import type { SessionUser } from "../auth/session";
 import type { AppDatabase } from "../database/open-database";
 import { createDraftRepository } from "../drafts/draft-repository";
 import { createTraceRepository } from "../traces/trace-repository";
 import { type Conversation, createConversationRepository } from "./conversation-repository";
-import {
-  type ChatMessageView,
-  type ConversationView,
-  viewConversation,
-  viewMessage,
-} from "./conversation-views";
+import { viewConversation, viewMessage } from "./conversation-views";
 import { type HandoffRequest, handOffConversation } from "./hand-off-conversation";
 import { startOfLocalDay } from "./local-day";
-
-export type ChatStreamEvent =
-  | { type: "accepted"; message: ChatMessageView }
-  | TurnEvent
-  | { type: "done"; message: ChatMessageView | null; conversation: ConversationView }
-  | { type: "rejected"; reason: string };
 
 export type ChatDependencies = {
   database: AppDatabase;
@@ -61,7 +51,10 @@ export async function handleEmployeeMessage(
     parts: [],
     createdAt: now(),
   });
-  emit({ type: "accepted", message: viewMessage(employeeMessage, null) });
+  emit({
+    type: "accepted",
+    message: viewMessage(employeeMessage, null, { name: employee.name, queue: null }),
+  });
 
   if (gate.outcome === "hold") {
     conversation = conversations.update(conversation.id, {
@@ -72,7 +65,7 @@ export async function handleEmployeeMessage(
     return;
   }
 
-  const reply = (content: string, parts: ChatMessageView["parts"], trace: DecisionTrace) => {
+  const reply = (content: string, parts: ChatMessage["parts"], trace: DecisionTrace) => {
     const message = conversations.appendMessage({
       conversationId: conversation.id,
       role: "agent",

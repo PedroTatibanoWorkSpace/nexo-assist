@@ -1,11 +1,9 @@
 import { z } from "zod";
+import type { ChatStreamEvent } from "@/conversation/chat-contract";
 import { chatDependencies } from "@/server/agent/chat-dependencies";
 import { logger } from "@/server/agent/logger";
 import { employeeFromSession, unauthorized } from "@/server/auth/route-access";
-import {
-  type ChatStreamEvent,
-  handleEmployeeMessage,
-} from "@/server/conversations/handle-employee-message";
+import { handleEmployeeMessage } from "@/server/conversations/handle-employee-message";
 
 const bodySchema = z.object({ text: z.string().max(10_000) });
 

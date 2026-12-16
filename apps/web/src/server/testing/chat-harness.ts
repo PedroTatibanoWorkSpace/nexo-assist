@@ -2,8 +2,9 @@ import { createScriptedModel, modelCatalog, type Playbook, scriptedModelId } fro
 import { seededAt, startTestServer, testToken } from "@nexo/tickets/testing";
 import { createCircuitBreaker, createTicketsClient } from "@nexo/tickets-client";
 import { eq } from "drizzle-orm";
+import type { ChatStreamEvent } from "@/conversation/chat-contract";
 import type { SessionUser } from "../auth/session";
-import type { ChatDependencies, ChatStreamEvent } from "../conversations/handle-employee-message";
+import type { ChatDependencies } from "../conversations/handle-employee-message";
 import { handleEmployeeMessage } from "../conversations/handle-employee-message";
 import { openDatabase } from "../database/open-database";
 import { users } from "../database/schema";

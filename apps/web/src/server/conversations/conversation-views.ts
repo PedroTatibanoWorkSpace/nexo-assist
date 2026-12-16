@@ -1,46 +1,38 @@
-import { type MessagePart, messagePartSchema } from "@nexo/agent";
-import { type ConversationStatus, type DecisionTrace, policy } from "@nexo/core";
+import { messagePartSchema } from "@nexo/agent";
+import { type DecisionTrace, policy } from "@nexo/core";
 import { z } from "zod";
+import type {
+  ChatMessage,
+  ConversationEventEntry,
+  ConversationState,
+} from "@/conversation/chat-contract";
 import type { Conversation, ConversationEvent, StoredMessage } from "./conversation-repository";
 
-export type ChatMessageView = {
-  id: string;
-  role: StoredMessage["role"];
-  content: string;
-  parts: MessagePart[];
-  createdAt: string;
-  trace: DecisionTrace | null;
-};
-
-export type ConversationEventView = {
-  id: number;
-  kind: ConversationEvent["kind"];
-  detail: string;
-  createdAt: string;
-};
-
-export type ConversationView = {
-  id: string;
-  status: ConversationStatus;
-  messageCount: number;
-  messageLimit: number;
-  handoffDueAt: string | null;
-};
+export type MessageAuthor = { name: string; queue: string | null };
 
 const partsSchema = z.array(messagePartSchema);
+const queueLabels: Record<string, string> = Object.fromEntries(
+  policy.queues.map((queue) => [queue.id, queue.label]),
+);
 
-export function viewMessage(message: StoredMessage, trace: DecisionTrace | null): ChatMessageView {
+export function viewMessage(
+  message: StoredMessage,
+  trace: DecisionTrace | null,
+  author: MessageAuthor | null = null,
+): ChatMessage {
   return {
     id: message.id,
     role: message.role,
     content: message.content,
     parts: partsSchema.parse(message.parts),
     createdAt: message.createdAt.toISOString(),
+    authorName: author?.name ?? null,
+    authorQueue: author?.queue ? (queueLabels[author.queue] ?? author.queue) : null,
     trace,
   };
 }
 
-export function viewEvent(event: ConversationEvent): ConversationEventView {
+export function viewEvent(event: ConversationEvent): ConversationEventEntry {
   return {
     id: event.id,
     kind: event.kind,
@@ -49,12 +41,16 @@ export function viewEvent(event: ConversationEvent): ConversationEventView {
   };
 }
 
-export function viewConversation(conversation: Conversation): ConversationView {
+export function viewConversation(
+  conversation: Conversation,
+  assigneeName: string | null = null,
+): ConversationState {
   return {
     id: conversation.id,
     status: conversation.status,
     messageCount: conversation.messageCount,
     messageLimit: policy.messageLimitPerSession,
     handoffDueAt: conversation.handoffDueAt?.toISOString() ?? null,
+    assigneeName,
   };
 }
