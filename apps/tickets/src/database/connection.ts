@@ -8,9 +8,9 @@ import * as schema from "./schema";
 
 export type TicketsDatabase = BetterSQLite3Database<typeof schema>;
 
-const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
+const bundledMigrations = fileURLToPath(new URL("../../drizzle", import.meta.url));
 
-export function openDatabase(path: string): TicketsDatabase {
+export function openDatabase(path: string, migrationsFolder = bundledMigrations): TicketsDatabase {
   if (path !== ":memory:") {
     mkdirSync(dirname(path), { recursive: true });
   }

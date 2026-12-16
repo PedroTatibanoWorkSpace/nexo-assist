@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { resolve } from "node:path";
 import { serve } from "@hono/node-server";
 import pino from "pino";
 import { createApp } from "./app";
@@ -9,7 +10,7 @@ import { isDatabaseEmpty, seedDatabase } from "./seed/seed-database";
 
 const logger = pino({ name: "tickets" });
 const environment = readEnvironment(process.env);
-const database = openDatabase(environment.TICKETS_DATABASE_PATH);
+const database = openDatabase(environment.TICKETS_DATABASE_PATH, resolve(process.cwd(), "drizzle"));
 
 if (isDatabaseEmpty(database)) {
   seedDatabase(database, new Date());
