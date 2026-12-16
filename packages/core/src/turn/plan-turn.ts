@@ -2,6 +2,7 @@ import { assessConfidence, type ConfidenceAssessment } from "../confidence/confi
 import type { RuleFiring } from "../decision/rules";
 import type { HandoffReason } from "../handoff/handoff";
 import { policy } from "../policy.config";
+import { classifyPriority } from "../priority/classify-priority";
 import { buildScopeRedirect } from "../scope/scope";
 import type { Intent, Triage } from "../triage/triage";
 
@@ -63,6 +64,12 @@ export function planTurn(triage: Triage, context: ConfidenceContext): TurnPlan {
       rules: [],
     };
   }
+  if (isCriticalFromSignals(triage)) {
+    return handoff("critical", confidence, {
+      rule: "R5b",
+      detail: "Parado para a equipe ou para a empresa: transferido antes de montar o chamado.",
+    });
+  }
   if (triage.intent === "unclear" || confidence.isBelowThreshold) {
     return handoff("low_confidence", confidence, {
       rule: "R5d",
@@ -83,6 +90,15 @@ function handoff(
   firing: RuleFiring,
 ): TurnPlan {
   return { action: "handoff", reason, confidence, rules: [firing] };
+}
+
+function isCriticalFromSignals(triage: Triage): boolean {
+  if (triage.intent !== "new_ticket" || triage.affected === null || triage.affected === "unknown") {
+    return false;
+  }
+  return (
+    classifyPriority(triage.type ?? "INC", triage.affected, triage.urgency).priority === "critical"
+  );
 }
 
 function isRespondingIntent(intent: Intent): intent is RespondingIntent {

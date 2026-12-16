@@ -81,3 +81,27 @@ describe("least privilege per intent", () => {
     expect(planTurn(buildTriage({ intent: "smalltalk" }), context)).toMatchObject({ tools: [] });
   });
 });
+
+describe("R5b critical cases detected by the triage", () => {
+  const outage = buildTriage({
+    intent: "new_ticket",
+    category: "email",
+    affected: "company",
+    urgency: { blocksWork: true, hasWorkaround: false, sameDayCommitment: null },
+  });
+
+  it("transfers right away when the whole company is stopped", () => {
+    expect(planTurn(outage, context)).toMatchObject({
+      action: "handoff",
+      reason: "critical",
+      rules: [{ rule: "R5b" }],
+    });
+  });
+
+  it("keeps the agent when there is a workaround or only one person is affected", () => {
+    const withWorkaround = { ...outage, urgency: { ...outage.urgency, hasWorkaround: true } };
+    expect(planTurn(withWorkaround, context).action).toBe("respond");
+    expect(planTurn({ ...outage, affected: "individual" }, context).action).toBe("respond");
+    expect(planTurn({ ...outage, affected: "unknown" }, context).action).toBe("respond");
+  });
+});
