@@ -15,7 +15,8 @@
     "format": "biome check --write .",
     "knip": "knip",
     "check": "pnpm lint && pnpm typecheck && pnpm knip && pnpm test",
-    "db:reset": "turbo run db:reset"
+    "db:reset": "turbo run db:reset",
+    "e2e": "pnpm --filter @nexo/web e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc -p tsconfig.json",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:reset": "tsx --env-file-if-exists=../../.env.local src/server/seed/reset.ts"
+    "db:reset": "tsx --env-file-if-exists=../../.env.local src/server/seed/reset.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

@@ -3,6 +3,9 @@
   "workspaces": {
     ".": {},
     "apps/*": {},
-    "packages/*": {}
+    "packages/*": {},
+    "apps/web": {
+      "entry": ["e2e/**/*.e2e.ts"]
+    }
   }
 }
