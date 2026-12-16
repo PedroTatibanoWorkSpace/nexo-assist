@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./message-parts": "./src/conversation/message-parts.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

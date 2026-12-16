@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { handoffReasons } from "../handoff/handoff";
+import { queueSchema } from "../ticket/ticket";
 import { intents } from "../triage/triage";
 import { ruleIds } from "./rules";
 
@@ -28,7 +29,7 @@ export const turnActionLabels: Record<TurnAction, string> = {
   failed: "Não conseguiu concluir",
 };
 
-const toolStepSchema = z.object({
+export const toolStepSchema = z.object({
   tool: z.string(),
   label: z.string(),
   durationMs: z.number(),
@@ -49,7 +50,7 @@ export const decisionTraceSchema = z.object({
   decision: z.object({
     proposedAction: z.enum(turnActions).nullable(),
     finalAction: z.enum(turnActions),
-    handoff: z.object({ reason: z.enum(handoffReasons), queue: z.string() }).nullable(),
+    handoff: z.object({ reason: z.enum(handoffReasons), queue: queueSchema }).nullable(),
     rules: z.array(z.object({ rule: z.enum(ruleIds), detail: z.string() })),
   }),
   confidence: z

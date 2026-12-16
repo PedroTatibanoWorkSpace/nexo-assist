@@ -23,6 +23,7 @@ export {
   decisionTraceSchema,
   type ToolStep,
   type TurnAction,
+  toolStepSchema,
   turnActionLabels,
   turnActions,
 } from "./decision/decision-trace";
@@ -66,6 +67,7 @@ export {
   labelCategory,
   labelQueue,
   type Queue,
+  queueForCategory,
   queueSchema,
   type Ticket,
   type TicketCategory,
