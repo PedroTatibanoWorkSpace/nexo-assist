@@ -26,6 +26,11 @@ describe("R3 duplicate prevention", () => {
     expect(candidates.open.map((ticket) => ticket.ref)).toEqual(["INC-20401"]);
   });
 
+  it("lists open tickets of every category when no category is given", () => {
+    const candidates = findDuplicateCandidates([openVpn, openHardware], null, now);
+    expect(candidates.open.map((ticket) => ticket.ref)).toEqual(["INC-20401", "INC-20311"]);
+  });
+
   it("blocks a new ticket until each candidate is reviewed as a different problem", () => {
     const candidates = findDuplicateCandidates([openVpn], "network_vpn", now);
     expect(clearNewTicket(candidates, [])).toMatchObject({

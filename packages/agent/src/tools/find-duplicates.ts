@@ -10,7 +10,7 @@ export function findDuplicatesTool(context: ToolContext) {
   return createTool({
     id: "findDuplicates",
     description:
-      "Procura chamados do funcionário da mesma categoria que podem ser o mesmo problema: os abertos e os resolvidos que ainda podem ser reabertos. Use antes de propor um chamado novo.",
+      "Lista os chamados do funcionário que podem ser o mesmo problema: todos os abertos e os resolvidos que ainda podem ser reabertos, marcando os da categoria informada. Compare pelo assunto, não só pela categoria. Use antes de propor um chamado novo.",
     inputSchema: z.object({ category: ticketCategorySchema }),
     execute: async ({ category }) => {
       const tickets = await runToolStep(
@@ -25,14 +25,14 @@ export function findDuplicatesTool(context: ToolContext) {
       for (const ticket of tickets) {
         context.seenTickets.set(ticket.ref, ticket);
       }
-      const candidates = findDuplicateCandidates(tickets, category, context.now());
+      const candidates = findDuplicateCandidates(tickets, null, context.now());
       const refs = (list: typeof tickets) => list.map((ticket) => ticket.ref).join(", ");
       context.recorder.recordRule({
         rule: "R3",
         detail:
           candidates.open.length === 0
-            ? "Nenhum chamado aberto da mesma categoria."
-            : `Abertos da mesma categoria para comparar: ${refs(candidates.open)}.`,
+            ? "Nenhum chamado aberto para comparar."
+            : `Abertos para comparar: ${refs(candidates.open)}.`,
       });
       if (candidates.reopenable.length > 0) {
         context.recorder.recordRule({
@@ -43,6 +43,7 @@ export function findDuplicatesTool(context: ToolContext) {
       const describe = (ticket: (typeof tickets)[number]) => ({
         ...describeTicketForModel(ticket),
         description: ticket.description,
+        isSameCategory: ticket.category === category,
       });
       return {
         open: candidates.open.map(describe),

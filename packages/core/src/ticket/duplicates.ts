@@ -20,10 +20,12 @@ export function canReopen(ticket: Pick<Ticket, "status" | "resolvedAt">, now: Da
 
 export function findDuplicateCandidates(
   tickets: Ticket[],
-  category: TicketCategory,
+  category: TicketCategory | null,
   now: Date,
 ): DuplicateCandidates {
-  const sameCategory = tickets.filter((ticket) => ticket.category === category);
+  const sameCategory = tickets.filter(
+    (ticket) => category === null || ticket.category === category,
+  );
   return {
     open: sameCategory.filter(isTicketOpen),
     reopenable: sameCategory.filter((ticket) => canReopen(ticket, now)),
