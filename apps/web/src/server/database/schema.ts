@@ -139,3 +139,9 @@ export const conversationEvents = sqliteTable(
     index("conversation_events_conversation_idx").on(table.conversationId, table.createdAt),
   ],
 );
+
+export const rateLimitBuckets = sqliteTable("rate_limit_buckets", {
+  key: text("key").primaryKey(),
+  tokens: real("tokens").notNull(),
+  refilledAt: timestamp("refilled_at").notNull(),
+});

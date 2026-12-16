@@ -2,6 +2,7 @@
 
 import { timingSafeEqual } from "node:crypto";
 import { eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { homeFor } from "@/server/auth/access";
@@ -9,6 +10,7 @@ import { endSession, startSession } from "@/server/auth/session";
 import { database } from "@/server/database/connection";
 import { users } from "@/server/database/schema";
 import { environment } from "@/server/env";
+import { clientAddress, consumeRateLimit, rateLimits } from "@/server/rate-limit/rate-limiter";
 
 export type SignInState = { error: string | null; email: string };
 
@@ -21,6 +23,13 @@ const credentialsSchema = z.object({
 
 export async function signIn(_previous: SignInState, form: FormData): Promise<SignInState> {
   const submitted = String(form.get("email") ?? "");
+  const address = clientAddress(await headers());
+  if (
+    !consumeRateLimit(database(), `sign-in:${address}`, rateLimits.signInPerAddress, new Date())
+      .isAllowed
+  ) {
+    return { error: "Muitas tentativas. Espere um minuto e tente de novo.", email: submitted };
+  }
   const credentials = credentialsSchema.safeParse({
     email: submitted,
     password: form.get("password") ?? "",
