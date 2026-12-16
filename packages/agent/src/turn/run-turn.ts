@@ -206,7 +206,6 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
     triage,
     { openTicketCount: openSeen, consecutiveUnclearTurns: input.consecutiveUnclearTurns },
     {
-      availableTools: plan.tools,
       calledTools: recorder.evidence.calledTools,
       overdueTicketRefs: recorder.evidence.overdueTicketRefs,
       draftPriority: recorder.evidence.draftPriority,

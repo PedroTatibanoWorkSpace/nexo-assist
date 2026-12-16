@@ -49,6 +49,7 @@ export const policy = {
   ],
 
   maxClarifyingTurns: 1,
+  intentsAnsweredFromTools: ["question", "ticket_status"],
   toolsByIntent: {
     question: [
       "searchHelpCenter",

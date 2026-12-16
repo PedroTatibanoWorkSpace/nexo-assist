@@ -1,12 +1,12 @@
 import type { ConfidenceAssessment } from "../confidence/confidence";
 import type { RuleFiring } from "../decision/rules";
 import { decideHandoff, type HandoffDecision, type HandoffReason } from "../handoff/handoff";
+import { policy } from "../policy.config";
 import type { Priority } from "../priority/priority";
 import type { Triage } from "../triage/triage";
 import { assessTurnConfidence, type ConfidenceContext, percent, type ToolName } from "./plan-turn";
 
 export type ResponseEvidence = {
-  availableTools: readonly ToolName[];
   calledTools: readonly ToolName[];
   overdueTicketRefs: readonly string[];
   draftPriority: Priority | null;
@@ -24,7 +24,8 @@ export function reviewResponse(
   context: ConfidenceContext,
   evidence: ResponseEvidence,
 ): ResponseReview {
-  const hasIntentMismatch = evidence.availableTools.length > 0 && evidence.calledTools.length === 0;
+  const needsTools = policy.intentsAnsweredFromTools.some((intent) => intent === triage.intent);
+  const hasIntentMismatch = needsTools && evidence.calledTools.length === 0;
   const confidence = assessTurnConfidence(triage, context, hasIntentMismatch);
   const handoff = decideHandoff({
     requested: evidence.requestedHandoff,

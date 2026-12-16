@@ -4,7 +4,6 @@ import { type ResponseEvidence, reviewResponse } from "./review-response";
 
 const context = { openTicketCount: 1, consecutiveUnclearTurns: 0 };
 const evidence: ResponseEvidence = {
-  availableTools: ["listMyTickets", "getMyTicket", "computeDeadline"],
   calledTools: ["getMyTicket", "computeDeadline"],
   overdueTicketRefs: [],
   draftPriority: null,
@@ -36,13 +35,12 @@ describe("R5c overdue tickets", () => {
 });
 
 describe("R5d response that ignores the request", () => {
-  it("lowers confidence when the responder answers without using any tool", () => {
+  it("lowers confidence when a question is answered without consulting anything", () => {
     const review = reviewResponse(
       buildTriage({ intent: "question", selfConfidence: 0.8 }),
       context,
       {
         ...evidence,
-        availableTools: ["searchHelpCenter"],
         calledTools: [],
       },
     );
@@ -53,13 +51,14 @@ describe("R5d response that ignores the request", () => {
     });
   });
 
-  it("does not penalize small talk, which has no tools", () => {
-    const review = reviewResponse(buildTriage({ intent: "smalltalk" }), context, {
-      ...evidence,
-      availableTools: [],
-      calledTools: [],
-    });
-    expect(review).toMatchObject({ handoff: { kind: "none" }, rules: [] });
+  it("does not penalize small talk or an open question while opening a ticket", () => {
+    for (const intent of ["smalltalk", "new_ticket", "add_info"] as const) {
+      const review = reviewResponse(buildTriage({ intent, selfConfidence: 0.8 }), context, {
+        ...evidence,
+        calledTools: [],
+      });
+      expect(review).toMatchObject({ handoff: { kind: "none" }, rules: [] });
+    }
   });
 });
 
