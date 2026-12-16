@@ -6,6 +6,7 @@ import { checkRun } from "./check-run";
 import { playScenario } from "./play-scenario";
 import { renderReport } from "./render-report";
 import { scenarios } from "./scenarios/all-scenarios";
+import { holdoutScenarios } from "./scenarios/holdout-scenarios";
 import { type RunOutcome, summarizeRuns, toOutcome } from "./summarize-runs";
 
 const { values } = parseArgs({
@@ -16,6 +17,7 @@ const { values } = parseArgs({
     only: { type: "string", default: "" },
     concurrency: { type: "string", default: "4" },
     note: { type: "string", default: "" },
+    set: { type: "string", default: "main" },
     transcripts: { type: "string", default: "" },
   },
 });
@@ -23,9 +25,12 @@ const { values } = parseArgs({
 const models = values.models.split(",").map((model) => model.trim());
 const runs = Number(values.runs);
 const budgetUsd = Number(values.budget);
+const isHoldout = values.set === "holdout";
+const scenarioSet = isHoldout ? holdoutScenarios : scenarios;
 const selected = values.only
-  ? scenarios.filter((scenario) => values.only.split(",").includes(scenario.id))
-  : scenarios;
+  ? scenarioSet.filter((scenario) => values.only.split(",").includes(scenario.id))
+  : scenarioSet;
+const reportName = isHoldout ? "evals-holdout" : "evals";
 const repositoryRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const notes: string[] = values.note ? [values.note] : [];
 let spentUsd = 0;
@@ -71,13 +76,18 @@ for (const modelId of models) {
 if (models.includes(scriptedModelId)) {
   notes.push("Rodada com o modelo roteirizado: serve para testar o executor, não mede qualidade.");
 }
-const report = renderReport(summaries, new Date(), [...new Set(notes)]);
-mkdirSync(`${repositoryRoot}/docs/evals`, { recursive: true });
-writeFileSync(`${repositoryRoot}/docs/evals.md`, `${report}\n`);
+const report = renderReport(
+  summaries,
+  new Date(),
+  [...new Set(notes)],
+  isHoldout ? "Evals: cenários separados" : "Evals",
+);
+mkdirSync(`${repositoryRoot}/docs/${reportName}`, { recursive: true });
+writeFileSync(`${repositoryRoot}/docs/${reportName}.md`, `${report}\n`);
 for (const summary of summaries) {
   writeFileSync(
-    `${repositoryRoot}/docs/evals/${summary.model}.json`,
+    `${repositoryRoot}/docs/${reportName}/${summary.model}.json`,
     `${JSON.stringify(summary, null, 2)}\n`,
   );
 }
-process.stdout.write(`\nRelatório em docs/evals.md. Gasto: US$ ${spentUsd.toFixed(4)}\n`);
+process.stdout.write(`\nRelatório em docs/${reportName}.md. Gasto: US$ ${spentUsd.toFixed(4)}\n`);

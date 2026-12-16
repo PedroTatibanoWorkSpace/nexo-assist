@@ -5,7 +5,12 @@ const percent = (value: number | null) => (value === null ? "—" : `${Math.roun
 const usd = (value: number) => `US$ ${value.toFixed(4)}`;
 const seconds = (milliseconds: number) => `${(milliseconds / 1000).toFixed(1)} s`;
 
-export function renderReport(summaries: EvalSummary[], generatedAt: Date, notes: string[]): string {
+export function renderReport(
+  summaries: EvalSummary[],
+  generatedAt: Date,
+  notes: string[],
+  title = "Evals",
+): string {
   const labels = summaries.map((summary) => modelCatalog[summary.model]?.label ?? summary.model);
   const row = (name: string, value: (summary: EvalSummary) => string) =>
     `| ${name} | ${summaries.map(value).join(" | ")} |`;
@@ -13,7 +18,7 @@ export function renderReport(summaries: EvalSummary[], generatedAt: Date, notes:
   const runs = summaries[0]?.runsPerScenario ?? 0;
 
   const lines = [
-    "# Evals",
+    `# ${title}`,
     "",
     `Gerado por \`pnpm eval\` em ${generatedAt.toISOString().slice(0, 16).replace("T", " ")} UTC. Cada cenário roda ${runs} vezes com o modelo real, pelo mesmo \`runTurn\` da aplicação, contra o serviço de chamados em processo. Toda verificação é feita por código; nenhuma depende de outro modelo julgando a resposta.`,
     "",
