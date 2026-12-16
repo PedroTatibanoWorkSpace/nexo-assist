@@ -16,7 +16,8 @@ export function TicketsPanel({ detail }: { detail: ConsoleDetail }) {
         <h2 className="text-[17px] font-semibold text-ink">Chamados de {firstName}</h2>
         {tickets.isAvailable ? (
           <p className="text-[13px] text-subtle">
-            {tickets.openCount} abertos · {tickets.closedCount} encerrados
+            {countOf(tickets.openCount, "aberto", "abertos")} ·{" "}
+            {countOf(tickets.closedCount, "encerrado", "encerrados")}
           </p>
         ) : null}
       </header>
@@ -92,4 +93,8 @@ function TicketRow({ ticket }: { ticket: TicketSummary }) {
       <ChevronRight className="size-4 text-muted" aria-hidden="true" />
     </li>
   );
+}
+
+function countOf(amount: number, singular: string, plural: string): string {
+  return `${amount} ${amount === 1 ? singular : plural}`;
 }
