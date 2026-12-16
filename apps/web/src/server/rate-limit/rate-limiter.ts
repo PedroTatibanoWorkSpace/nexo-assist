@@ -32,7 +32,6 @@ export function consumeRateLimit(
 }
 
 export function clientAddress(headers: Headers): string {
-  return (
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "local"
-  );
+  const lastHop = headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  return lastHop || headers.get("x-real-ip") || "local";
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { clientAddress } from "./rate-limiter";
 import { takeToken } from "./token-bucket";
 
 const policy = { capacity: 3, refillPerSecond: 1 };
@@ -30,5 +31,12 @@ describe("token bucket", () => {
 
   it("never stores more than the capacity", () => {
     expect(takeToken({ tokens: 1, refilledAt: at(0) }, policy, at(50)).state.tokens).toBe(2);
+  });
+});
+
+describe("client address", () => {
+  it("trusts the hop added by the platform proxy, not the one sent by the client", () => {
+    const headers = new Headers({ "x-forwarded-for": "6.6.6.6, 203.0.113.7" });
+    expect(clientAddress(headers)).toBe("203.0.113.7");
   });
 });
