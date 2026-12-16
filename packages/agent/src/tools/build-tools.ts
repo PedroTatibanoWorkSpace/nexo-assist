@@ -2,6 +2,7 @@ import type { ToolsInput } from "@mastra/core/agent";
 import type { ToolName } from "@nexo/core";
 import { askOptionsTool } from "./ask-options";
 import { computeDeadlineTool } from "./compute-deadline";
+import { declineRequestTool } from "./decline-request";
 import { findDuplicatesTool } from "./find-duplicates";
 import { getMyTicketTool } from "./get-my-ticket";
 import { listMyTicketsTool } from "./list-my-tickets";
@@ -20,6 +21,7 @@ const toolFactories = {
   proposeTicketDraft: proposeTicketDraftTool,
   proposeTicketUpdate: proposeTicketUpdateTool,
   askOptions: askOptionsTool,
+  declineRequest: declineRequestTool,
   requestHandoff: requestHandoffTool,
 } satisfies Record<ToolName, (context: ToolContext) => unknown>;
 

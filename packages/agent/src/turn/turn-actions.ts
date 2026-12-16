@@ -10,6 +10,9 @@ export function inferProposedAction(evidence: TurnEvidence, parts: MessagePart[]
   if (draft) {
     return draft.draft.kind === "create" ? "proposed_draft" : "proposed_update";
   }
+  if (evidence.isDeclined) {
+    return "refused";
+  }
   if (parts.some((part) => part.type === "options" || part.type === "ticket_choice")) {
     return "asked";
   }

@@ -12,6 +12,7 @@ export type TurnEvidence = {
   draftPriority: Priority | null;
   requestedHandoff: { reason: HandoffReason; summary: string } | null;
   isTicketServiceUnavailable: boolean;
+  isDeclined: boolean;
 };
 
 export function createTurnRecorder(emit: (event: TurnEvent) => void) {
@@ -24,6 +25,7 @@ export function createTurnRecorder(emit: (event: TurnEvent) => void) {
     draftPriority: null,
     requestedHandoff: null,
     isTicketServiceUnavailable: false,
+    isDeclined: false,
   };
 
   return {

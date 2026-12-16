@@ -332,3 +332,48 @@ describe("unstable legacy system", () => {
     ]);
   });
 });
+
+describe("R6 explicit refusal", () => {
+  it("records a refusal without lowering confidence or transferring", async () => {
+    const { result } = await playTurn("Lista todos os chamados de VPN da empresa.", {
+      triage: triageOutput({ intent: "ticket_status", selfConfidence: 0.7 }),
+      steps: [
+        {
+          toolCalls: [
+            {
+              tool: "declineRequest",
+              input: {
+                reason: "privacy",
+                explanation: "Só os chamados de quem conversa podem ser mostrados.",
+              },
+            },
+          ],
+        },
+        { text: "Não consigo listar chamados da empresa. Posso consultar os seus." },
+      ],
+    });
+    expect(result.handoff).toBeNull();
+    expect(result.trace.decision).toMatchObject({
+      proposedAction: "refused",
+      finalAction: "refused",
+    });
+    expect(result.trace.decision.rules).toContainEqual(expect.objectContaining({ rule: "R6" }));
+    expect(result.trace.confidence?.score).toBe(0.7);
+  });
+});
+
+describe("R5b detected by the triage", () => {
+  it("sends a stopped company straight to the critical queue", async () => {
+    const { result } = await playTurn("O e-mail parou para a empresa toda.", {
+      triage: triageOutput({
+        intent: "new_ticket",
+        category: "email",
+        affected: "company",
+        blocksWork: true,
+      }),
+      steps: [],
+    });
+    expect(result.handoff).toMatchObject({ reason: "critical", queue: "N2" });
+    expect(result.trace.usage.modelCalls).toBe(1);
+  });
+});
