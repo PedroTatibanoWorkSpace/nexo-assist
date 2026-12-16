@@ -226,6 +226,31 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
+  packages/evals:
+    dependencies:
+      '@nexo/agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@nexo/core':
+        specifier: workspace:*
+        version: link:../core
+      '@nexo/tickets':
+        specifier: workspace:*
+        version: link:../../apps/tickets
+      '@nexo/tickets-client':
+        specifier: workspace:*
+        version: link:../tickets-client
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+
   packages/tickets-client:
     dependencies:
       '@nexo/core':
