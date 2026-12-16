@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `conversations_one_open_per_employee_idx` ON `conversations` (`employee_id`) WHERE "conversations"."status" <> 'closed';

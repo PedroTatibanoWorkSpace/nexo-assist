@@ -1,0 +1,1 @@
+ALTER TABLE `drafts` ADD `submitted_at` integer;

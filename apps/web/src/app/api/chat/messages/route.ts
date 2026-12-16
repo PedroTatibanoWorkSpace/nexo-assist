@@ -37,18 +37,16 @@ export async function POST(request: Request) {
   }
 
   const encoder = new TextEncoder();
+  let isClosed = false;
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const emit = (event: ChatStreamEvent) =>
-        controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      const emit = (event: ChatStreamEvent) => {
+        if (!isClosed) {
+          controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        }
+      };
       try {
-        await handleEmployeeMessage(
-          employee,
-          body.data.text,
-          chatDependencies(),
-          emit,
-          request.signal,
-        );
+        await handleEmployeeMessage(employee, body.data.text, chatDependencies(), emit);
       } catch (error) {
         logger.error({ event: "turn_failed", employeeId: employee.id, error: String(error) });
         emit({
@@ -56,7 +54,13 @@ export async function POST(request: Request) {
           reason: "Algo deu errado do nosso lado. Tente de novo em instantes.",
         });
       }
-      controller.close();
+      if (!isClosed) {
+        isClosed = true;
+        controller.close();
+      }
+    },
+    cancel() {
+      isClosed = true;
     },
   });
   return new Response(stream, {

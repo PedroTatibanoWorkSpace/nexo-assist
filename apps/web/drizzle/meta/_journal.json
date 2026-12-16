@@ -22,6 +22,20 @@
       "when": 1797400710300,
       "tag": "0002_rate_limit_buckets",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797459258586,
+      "tag": "0003_one_open_conversation",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797459326467,
+      "tag": "0004_draft_submission",
+      "breakpoints": true
     }
   ]
 }

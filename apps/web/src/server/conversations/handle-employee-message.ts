@@ -9,6 +9,7 @@ import { publishConversationChange } from "../realtime/conversation-bus";
 import { createTraceRepository } from "../traces/trace-repository";
 import { type Conversation, createConversationRepository } from "./conversation-repository";
 import { viewConversation, viewMessage } from "./conversation-views";
+import { runInEmployeeQueue } from "./employee-queue";
 import { type HandoffRequest, handOffConversation } from "./hand-off-conversation";
 import { startOfLocalDay } from "./local-day";
 
@@ -20,12 +21,22 @@ export type ChatDependencies = {
   now: () => Date;
 };
 
-export async function handleEmployeeMessage(
+export function handleEmployeeMessage(
   employee: SessionUser,
   text: string,
   dependencies: ChatDependencies,
   emitToEmployee: (event: ChatStreamEvent) => void,
-  signal?: AbortSignal,
+): Promise<void> {
+  return runInEmployeeQueue(employee.id, () =>
+    handleInQueue(employee, text, dependencies, emitToEmployee),
+  );
+}
+
+async function handleInQueue(
+  employee: SessionUser,
+  text: string,
+  dependencies: ChatDependencies,
+  emitToEmployee: (event: ChatStreamEvent) => void,
 ): Promise<void> {
   const emit = (event: ChatStreamEvent) => {
     emitToEmployee(event);
@@ -124,7 +135,6 @@ export async function handleEmployeeMessage(
     drafts: createDraftRepository(database).storeFor(conversation.id, now),
     now,
     onEvent: emit,
-    ...(signal ? { signal } : {}),
   });
   const message = reply(result.text, result.parts, result.trace);
   const consultedRef = result.parts.find((part) => part.type === "ticket_card")?.ticket.ref;

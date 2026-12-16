@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
@@ -55,6 +56,9 @@ export const conversations = sqliteTable(
     updatedAt: timestamp("updated_at").notNull(),
   },
   (table) => [
+    uniqueIndex("conversations_one_open_per_employee_idx")
+      .on(table.employeeId)
+      .where(sql`${table.status} <> 'closed'`),
     index("conversations_employee_idx").on(table.employeeId, table.status),
     index("conversations_updated_idx").on(table.updatedAt),
   ],
@@ -83,9 +87,10 @@ export const drafts = sqliteTable("drafts", {
     .references(() => conversations.id),
   kind: text("kind", { enum: ["create", "update", "reopen"] }).notNull(),
   payload: text("payload", { mode: "json" }).notNull().$type<unknown>(),
-  status: text("status", { enum: ["pending", "confirmed", "cancelled"] }).notNull(),
+  status: text("status", { enum: ["pending", "submitting", "confirmed", "cancelled"] }).notNull(),
   ticketRef: text("ticket_ref"),
   createdAt: timestamp("created_at").notNull(),
+  submittedAt: timestamp("submitted_at"),
   decidedAt: timestamp("decided_at"),
 });
 
