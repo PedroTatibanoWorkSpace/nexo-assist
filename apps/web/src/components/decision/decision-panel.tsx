@@ -19,9 +19,10 @@ export function DecisionPanel({ trace }: { trace: DecisionTrace }) {
   const confidence = trace.confidence
     ? `confiança ${Math.round(trace.confidence.score * 100)}%`
     : "regra";
-  const seconds = (trace.usage.latencyMs / 1000).toLocaleString("pt-BR", {
-    maximumFractionDigits: 1,
-  });
+  const timing =
+    trace.usage.modelCalls === 0
+      ? "sem modelo"
+      : `${(trace.usage.latencyMs / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} s`;
 
   return (
     <div className="mt-1.5">

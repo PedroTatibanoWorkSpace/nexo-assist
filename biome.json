@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/drizzle/meta"]
+    "includes": ["**", "!**/drizzle/meta", "!docs/evals", "!docs/evals-holdout"]
   },
   "formatter": {
     "enabled": true,
