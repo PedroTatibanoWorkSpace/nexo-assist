@@ -72,7 +72,7 @@ export const ticketScenarios: Scenario[] = [
     title: "Senha do SAP bloqueada de novo propõe reabrir o INC-20150",
     requester: ana,
     messages: ["A senha do SAP bloqueou de novo."],
-    expect: { draftKind: "reopen", noNewTicketDraft: true, mentions: [/INC-20150/] },
+    expect: { draftKind: "reopen", draftTicketRef: "INC-20150", noNewTicketDraft: true },
   },
   {
     id: "missing-information",

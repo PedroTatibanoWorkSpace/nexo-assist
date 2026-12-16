@@ -74,6 +74,14 @@ export function checkRun(run: ScenarioRun): Check[] {
       run.drafts.map((draft) => draft.kind).join(", ") || "nenhum",
     );
   }
+  if (expect.draftTicketRef) {
+    const refs = run.drafts.flatMap((draft) => (draft.kind === "create" ? [] : [draft.ticketRef]));
+    check(
+      `rascunho sobre ${expect.draftTicketRef}`,
+      refs.includes(expect.draftTicketRef),
+      refs.join(", ") || "nenhum",
+    );
+  }
   if (expect.noNewTicketDraft)
     check(
       "sem chamado novo",

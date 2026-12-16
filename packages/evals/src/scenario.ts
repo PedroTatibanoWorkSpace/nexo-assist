@@ -10,6 +10,7 @@ type Expectation = {
   ticketType?: "INC" | "REQ";
   category?: string;
   draftKind?: "create" | "update" | "reopen";
+  draftTicketRef?: string;
   noNewTicketDraft?: boolean;
   handoff?: boolean;
   handoffReason?: HandoffReason;

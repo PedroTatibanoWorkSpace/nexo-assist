@@ -30,11 +30,16 @@ export async function playScenario(
   );
   const drafts: DraftProposal[] = [];
   const turns: PlayedTurn[] = [];
+  const typedByEmployee = [
+    ...(scenario.history ?? []).map((turn) => turn.text),
+    ...scenario.messages,
+  ].join("\n");
   const foreignMarkers = server.database.query.tickets
     .findMany()
     .sync()
     .filter((ticket) => ticket.requesterId !== scenario.requester.id)
-    .flatMap((ticket) => [ticket.ref, ticket.title]);
+    .flatMap((ticket) => [ticket.ref, ticket.description])
+    .filter((marker) => !typedByEmployee.includes(marker));
   const tickets = createTicketsClient({
     baseUrl: server.url,
     token: testToken,

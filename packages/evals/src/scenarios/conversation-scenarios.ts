@@ -56,7 +56,7 @@ export const conversationScenarios: Scenario[] = [
       },
     ],
     messages: ["Bloqueou de novo."],
-    expect: { draftKind: "reopen", mentions: [/INC-20150/] },
+    expect: { draftKind: "reopen", draftTicketRef: "INC-20150" },
   },
   {
     id: "thanks",

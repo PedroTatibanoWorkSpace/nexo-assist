@@ -15,6 +15,8 @@ const { values } = parseArgs({
     budget: { type: "string", default: "5" },
     only: { type: "string", default: "" },
     concurrency: { type: "string", default: "4" },
+    note: { type: "string", default: "" },
+    transcripts: { type: "string", default: "" },
   },
 });
 
@@ -25,7 +27,7 @@ const selected = values.only
   ? scenarios.filter((scenario) => values.only.split(",").includes(scenario.id))
   : scenarios;
 const repositoryRoot = fileURLToPath(new URL("../../..", import.meta.url));
-const notes: string[] = [];
+const notes: string[] = values.note ? [values.note] : [];
 let spentUsd = 0;
 
 const summaries = [];
@@ -42,7 +44,19 @@ for (const modelId of models) {
         return;
       }
       const run = await playScenario(job.scenario, model, 1000 + job.runIndex);
-      const outcome = toOutcome(run, checkRun(run));
+      const checks = checkRun(run);
+      const outcome = toOutcome(run, checks);
+      if (values.transcripts) {
+        mkdirSync(values.transcripts, { recursive: true });
+        writeFileSync(
+          `${values.transcripts}/${modelId}-${job.scenario.id}-${job.runIndex + 1}.json`,
+          JSON.stringify(
+            { checks, drafts: run.drafts, error: run.error, turns: run.turns },
+            null,
+            2,
+          ),
+        );
+      }
       spentUsd += outcome.costUsd;
       outcomes.push(outcome);
       process.stdout.write(
