@@ -7,21 +7,35 @@ export function conversationEventStream(
   isRelevant: (change: ConversationChange) => boolean,
 ): Response {
   const encoder = new TextEncoder();
+  let stop: () => void = () => undefined;
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
-      const send = (payload: string) => controller.enqueue(encoder.encode(payload));
-      send("retry: 3000\n\n");
+      let isClosed = false;
+      const send = (payload: string) => {
+        if (!isClosed) {
+          controller.enqueue(encoder.encode(payload));
+        }
+      };
       const unsubscribe = subscribeToConversationChanges((change) => {
         if (isRelevant(change)) {
           send(`data: ${JSON.stringify({ conversationId: change.conversationId })}\n\n`);
         }
       });
       const heartbeat = setInterval(() => send(": keep-alive\n\n"), heartbeatMs);
-      request.signal.addEventListener("abort", () => {
+      stop = () => {
+        if (isClosed) {
+          return;
+        }
+        isClosed = true;
         clearInterval(heartbeat);
         unsubscribe();
         controller.close();
-      });
+      };
+      send("retry: 3000\n\n");
+      request.signal.addEventListener("abort", stop);
+    },
+    cancel() {
+      stop();
     },
   });
   return new Response(stream, {
