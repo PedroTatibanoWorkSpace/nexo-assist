@@ -236,7 +236,11 @@ export function ticketRoutes(
       const { queue, summary } = context.req.valid("json");
       const updated = repository.update(
         ticket.ref,
-        { status: "waiting_analyst", queue, updatedAt: moment },
+        {
+          status: ticket.status === "approved" ? "approved" : "waiting_analyst",
+          queue: queue ?? ticket.queue,
+          updatedAt: moment,
+        },
         { kind: "transferred", author: "system", body: summary, createdAt: moment },
       );
       return context.json({ ticket: serializeTicket(updated) }, 200);

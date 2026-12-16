@@ -232,7 +232,7 @@ function buildClient(
     async transferTicket(
       actor: Viewer,
       ref: TicketRef,
-      transfer: { queue: Queue; summary: string },
+      transfer: { queue?: Queue; summary: string },
       idempotencyKey: string,
     ): Promise<Ticket> {
       const request = {

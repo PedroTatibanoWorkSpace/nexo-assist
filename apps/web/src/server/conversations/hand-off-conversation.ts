@@ -44,7 +44,9 @@ export async function handOffConversation(
       .transferTicket(
         { role: "employee", employeeId: conversation.employeeId },
         conversation.linkedTicketRef,
-        { queue: handoff.queue, summary: handoff.summary },
+        handoff.reason === "critical"
+          ? { queue: handoff.queue, summary: handoff.summary }
+          : { summary: handoff.summary },
         `handoff-${conversation.id}-${now.getTime()}`,
       )
       .catch((error: unknown) =>

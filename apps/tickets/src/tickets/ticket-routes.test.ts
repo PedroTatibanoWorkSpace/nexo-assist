@@ -166,6 +166,16 @@ describe("ticket updates", () => {
     expect(response.status).toBe(409);
   });
 
+  it("keeps the queue and the paused clock of an approved request when no queue is given", async () => {
+    const { send } = createTestApp();
+    const response = await send(ana, "/tickets/REQ-10442/transfer", {
+      method: "POST",
+      body: { summary: "Funcionária pediu analista." },
+      idempotencyKey: "T-2",
+    });
+    expect(await response.json()).toMatchObject({ ticket: { status: "approved", queue: "N1" } });
+  });
+
   it("transfers a ticket to a queue with the summary", async () => {
     const { send } = createTestApp();
     const response = await send(ana, "/tickets/INC-20298/transfer", {

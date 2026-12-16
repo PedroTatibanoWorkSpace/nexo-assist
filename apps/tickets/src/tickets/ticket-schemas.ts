@@ -74,5 +74,5 @@ export const reopenBodySchema = z
   .openapi("ReopenTicket");
 
 export const transferBodySchema = z
-  .object({ queue: queueSchema, summary: z.string().trim().min(1).max(2000) })
+  .object({ queue: queueSchema.optional(), summary: z.string().trim().min(1).max(2000) })
   .openapi("TransferTicket");
