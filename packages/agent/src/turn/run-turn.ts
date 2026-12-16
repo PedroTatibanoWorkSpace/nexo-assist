@@ -145,7 +145,10 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
     });
   }
   if (plan.action === "handoff") {
-    const queue = routeHandoff({ category: triage.category, priority: null });
+    const queue = routeHandoff({
+      category: triage.category,
+      priority: plan.reason === "critical" ? "critical" : null,
+    });
     const summary = triage.conversationSummary || input.message;
     const { text } = handOff(plan.reason, queue, "", plan.confidence.score);
     return finish({

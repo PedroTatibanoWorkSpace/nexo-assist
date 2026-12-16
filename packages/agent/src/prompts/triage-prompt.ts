@@ -22,7 +22,7 @@ Dados a extrair, acumulando o que já apareceu na conversa:
 - category: uma de ${categories}. Nula se não der para saber.
 - type: INC quando algo parou ou não funciona; REQ para pedido de acesso, equipamento ou software.
 - affected: individual (só a pessoa), team (a equipe dela), company (toda a empresa) ou unknown (ela disse que não sabe). Nulo se ainda não foi dito.
-- blocksWork: o problema impede a pessoa de trabalhar. hasWorkaround: existe alternativa. Nulos se não foram ditos.
+- blocksWork: true quando o problema impede o trabalho de quem é afetado, como "não consigo trabalhar", "parou", "ninguém consegue enviar e-mail"; false quando a pessoa diz que dá para continuar. hasWorkaround: existe alternativa. Nulos se não foram ditos.
 - sameDayCommitment: compromisso de hoje que depende da solução, nas palavras da pessoa, como "reunião com cliente às 14h".
 - outOfScopeArea: só para out_of_scope.
 - selfConfidence: de 0 a 1, sua segurança de que a intenção está certa.
