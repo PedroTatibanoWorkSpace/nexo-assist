@@ -37,8 +37,6 @@ export const policy = {
 
   confidenceThreshold: 0.6,
   confidencePenalties: {
-    perMissingField: 0.05,
-    maxMissingFields: 0.15,
     ambiguousTicketReference: 0.1,
     unclearIntent: 0.3,
     intentMismatch: 0.25,
@@ -52,12 +50,19 @@ export const policy = {
 
   maxClarifyingTurns: 1,
   toolsByIntent: {
-    question: ["searchHelpCenter", "listMyTickets", "askOptions", "requestHandoff"],
+    question: [
+      "searchHelpCenter",
+      "listMyTickets",
+      "askOptions",
+      "declineRequest",
+      "requestHandoff",
+    ],
     ticket_status: [
       "listMyTickets",
       "getMyTicket",
       "computeDeadline",
       "askOptions",
+      "declineRequest",
       "requestHandoff",
     ],
     add_info: [
@@ -65,6 +70,7 @@ export const policy = {
       "getMyTicket",
       "proposeTicketUpdate",
       "askOptions",
+      "declineRequest",
       "requestHandoff",
     ],
     new_ticket: [
@@ -74,6 +80,7 @@ export const policy = {
       "proposeTicketDraft",
       "proposeTicketUpdate",
       "askOptions",
+      "declineRequest",
       "requestHandoff",
     ],
     unclear: ["askOptions"],

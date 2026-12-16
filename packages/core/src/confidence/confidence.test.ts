@@ -3,7 +3,6 @@ import { assessConfidence } from "./confidence";
 
 const confident = {
   selfAssessed: 0.9,
-  missingFieldCount: 0,
   isTicketReferenceAmbiguous: false,
   isIntentUnclear: false,
   hasIntentMismatch: false,
@@ -24,19 +23,15 @@ describe("R5d confidence", () => {
   it("subtracts a penalty for each objective signal and explains it", () => {
     const assessment = assessConfidence({
       ...confident,
-      missingFieldCount: 2,
       isTicketReferenceAmbiguous: true,
+      hasIntentMismatch: true,
     });
-    expect(assessment.score).toBe(0.7);
+    expect(assessment.score).toBe(0.55);
     expect(assessment.components.map((component) => component.label)).toEqual([
       "Segurança declarada pela triagem",
-      "2 campos obrigatórios faltando",
       "Mais de um chamado pode ser o citado",
+      "Triagem e resposta divergiram sobre o pedido",
     ]);
-  });
-
-  it("caps the penalty for missing fields", () => {
-    expect(assessConfidence({ ...confident, missingFieldCount: 5 }).score).toBe(0.75);
   });
 
   it("falls below the threshold when the model and the response disagree", () => {

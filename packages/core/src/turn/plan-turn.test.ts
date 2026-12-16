@@ -35,12 +35,17 @@ describe("R5a transfer on request", () => {
 
 describe("R5d transfer on low confidence", () => {
   it("transfers when confidence falls below the threshold", () => {
-    const plan = planTurn(buildTriage({ intent: "new_ticket", selfConfidence: 0.55 }), context);
+    const plan = planTurn(buildTriage({ intent: "new_ticket", selfConfidence: 0.4 }), context);
     expect(plan).toMatchObject({
       action: "handoff",
       reason: "low_confidence",
       rules: [{ rule: "R5d", detail: "Confiança 40% abaixo do limiar de 60%." }],
     });
+  });
+
+  it("does not transfer a new ticket just because fields are still missing", () => {
+    const plan = planTurn(buildTriage({ intent: "new_ticket", selfConfidence: 0.65 }), context);
+    expect(plan).toMatchObject({ action: "respond", confidence: { score: 0.65 } });
   });
 
   it("asks one clarifying question before giving up on an unclear message", () => {
@@ -64,7 +69,13 @@ describe("least privilege per intent", () => {
   it("gives a question only read tools", () => {
     expect(planTurn(buildTriage({ intent: "question" }), context)).toMatchObject({
       action: "respond",
-      tools: ["searchHelpCenter", "listMyTickets", "askOptions", "requestHandoff"],
+      tools: [
+        "searchHelpCenter",
+        "listMyTickets",
+        "askOptions",
+        "declineRequest",
+        "requestHandoff",
+      ],
     });
   });
 

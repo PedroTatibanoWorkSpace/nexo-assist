@@ -28,7 +28,6 @@ export function assessTurnConfidence(
 ): ConfidenceAssessment {
   return assessConfidence({
     selfAssessed: triage.selfConfidence,
-    missingFieldCount: countMissingTicketFields(triage),
     isTicketReferenceAmbiguous: isTicketReferenceAmbiguous(triage, context),
     isIntentUnclear: triage.intent === "unclear",
     hasIntentMismatch,
@@ -103,13 +102,6 @@ function isCriticalFromSignals(triage: Triage): boolean {
 
 function isRespondingIntent(intent: Intent): intent is RespondingIntent {
   return Object.hasOwn(policy.toolsByIntent, intent);
-}
-
-function countMissingTicketFields(triage: Triage): number {
-  if (triage.intent !== "new_ticket") {
-    return 0;
-  }
-  return [triage.type, triage.category, triage.affected].filter((field) => field === null).length;
 }
 
 function isTicketReferenceAmbiguous(triage: Triage, context: ConfidenceContext): boolean {

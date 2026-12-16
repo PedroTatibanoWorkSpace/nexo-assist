@@ -2,18 +2,13 @@ import { policy } from "../policy.config";
 
 export type ConfidenceSignals = {
   selfAssessed: number;
-  missingFieldCount: number;
   isTicketReferenceAmbiguous: boolean;
   isIntentUnclear: boolean;
   hasIntentMismatch: boolean;
 };
 
 type ConfidenceFactor =
-  | "self_assessed"
-  | "missing_fields"
-  | "ambiguous_ticket_reference"
-  | "unclear_intent"
-  | "intent_mismatch";
+  "self_assessed" | "ambiguous_ticket_reference" | "unclear_intent" | "intent_mismatch";
 
 export type ConfidenceComponent = {
   factor: ConfidenceFactor;
@@ -35,17 +30,6 @@ export function assessConfidence(signals: ConfidenceSignals): ConfidenceAssessme
     { factor: "self_assessed", label: "Segurança declarada pela triagem", delta: selfAssessed },
   ];
 
-  if (signals.missingFieldCount > 0) {
-    const plural = signals.missingFieldCount === 1 ? "campo obrigatório" : "campos obrigatórios";
-    components.push({
-      factor: "missing_fields",
-      label: `${signals.missingFieldCount} ${plural} faltando`,
-      delta: -Math.min(
-        signals.missingFieldCount * penalties.perMissingField,
-        penalties.maxMissingFields,
-      ),
-    });
-  }
   if (signals.isTicketReferenceAmbiguous) {
     components.push({
       factor: "ambiguous_ticket_reference",
