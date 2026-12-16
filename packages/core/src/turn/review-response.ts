@@ -25,7 +25,10 @@ export function reviewResponse(
   evidence: ResponseEvidence,
 ): ResponseReview {
   const needsTools = policy.intentsAnsweredFromTools.some((intent) => intent === triage.intent);
-  const hasIntentMismatch = needsTools && evidence.calledTools.length === 0;
+  const consultedSomething = evidence.calledTools.some(
+    (tool) => tool !== "askOptions" && tool !== "requestHandoff",
+  );
+  const hasIntentMismatch = needsTools && !consultedSomething;
   const confidence = assessTurnConfidence(triage, context, hasIntentMismatch);
   const handoff = decideHandoff({
     requested: evidence.requestedHandoff,

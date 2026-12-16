@@ -73,5 +73,5 @@ export function labelQueue(queue: Queue): string {
 }
 
 export function queueForCategory(category: TicketCategory): Queue {
-  return policy.categories.find((entry) => entry.id === category)?.queue ?? "N1";
+  return policy.categories.find((entry) => entry.id === category)?.queue ?? policy.defaultQueue;
 }

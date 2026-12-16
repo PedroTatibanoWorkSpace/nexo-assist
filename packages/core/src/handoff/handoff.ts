@@ -44,7 +44,7 @@ export function routeHandoff(context: {
   if (context.priority === "critical") {
     return policy.criticalQueue;
   }
-  return context.category === null ? "N1" : queueForCategory(context.category);
+  return context.category === null ? policy.defaultQueue : queueForCategory(context.category);
 }
 
 export type HandoffSignals = {

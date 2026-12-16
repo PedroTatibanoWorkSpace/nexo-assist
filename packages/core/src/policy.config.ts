@@ -15,6 +15,7 @@ export const policy = {
     { id: "N2", label: "Suporte N2" },
   ],
   criticalQueue: "N2",
+  defaultQueue: "N1",
 
   responseTimes: {
     critical: { amount: 1, unit: "hours" },

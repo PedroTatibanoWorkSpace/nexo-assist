@@ -5,6 +5,7 @@ import {
   type HandoffReason,
   isTicketOpen,
   planTurn,
+  policy,
   type Queue,
   type RuleFiring,
   reviewResponse,
@@ -108,7 +109,10 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       handoff: {
         reason,
         queue,
-        summary: recorder.evidence.requestedHandoff?.summary ?? input.message,
+        summary:
+          recorder.evidence.requestedHandoff?.summary ||
+          (triageOutcome.status === "ok" ? triageOutcome.triage.conversationSummary : "") ||
+          input.message,
         confidence,
       },
     };
@@ -116,7 +120,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
 
   if (triageOutcome.status === "failed") {
     return finish({
-      ...handOff("model_failure", "N1", "", null),
+      ...handOff("model_failure", policy.defaultQueue, "", null),
       triage: null,
       proposedAction: null,
       finalAction: "handed_off",
@@ -244,8 +248,9 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
 }
 
 function offersAnalyst(parts: MessagePart[]): boolean {
+  const [talkToAnalyst] = overdueOptions;
   return parts.some(
-    (part) => part.type === "options" && part.options.some((option) => /analista/i.test(option)),
+    (part) => part.type === "options" && part.options.some((option) => option === talkToAnalyst),
   );
 }
 
