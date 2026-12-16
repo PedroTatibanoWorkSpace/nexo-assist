@@ -46,10 +46,15 @@ export async function confirmDraft(
   if (decision.outcome === "already_confirmed") {
     return { status: "confirmed", ticketRef: decision.ticketRef, event: null };
   }
+  const drafts = createDraftRepository(database);
+  if (!drafts.claim(draft.id, now())) {
+    return { status: "rejected", message: "Esse rascunho acabou de mudar. Atualize a conversa." };
+  }
   let ticket: Ticket;
   try {
     ticket = await submit(tickets, employee, draft);
   } catch (error) {
+    drafts.release(draft.id);
     if (error instanceof TicketServiceUnavailableError) {
       return { status: "unavailable", message: unavailableOnConfirm };
     }
@@ -59,7 +64,7 @@ export async function confirmDraft(
     throw error;
   }
   const conversations = createConversationRepository(database);
-  createDraftRepository(database).confirm(draft.id, ticket.ref, now());
+  drafts.confirm(draft.id, ticket.ref, now());
   const event = conversations.addEvent({
     conversationId: draft.conversationId,
     kind: draft.payload.kind === "create" ? "ticket_created" : "ticket_updated",
@@ -80,10 +85,9 @@ export function cancelDraft(
   if (!draft) {
     return { status: "not_found" };
   }
-  if (!canCancelDraft(draft.state)) {
+  if (!canCancelDraft(draft.state) || !createDraftRepository(database).cancel(draft.id, now())) {
     return { status: "rejected", message: "Esse rascunho já foi decidido." };
   }
-  createDraftRepository(database).cancel(draft.id, now());
   const event = createConversationRepository(database).addEvent({
     conversationId: draft.conversationId,
     kind: "draft_cancelled",

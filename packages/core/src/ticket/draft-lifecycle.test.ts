@@ -13,6 +13,13 @@ describe("R2 confirmation before creating or updating", () => {
     });
   });
 
+  it("does not submit a draft twice while the first confirmation is running", () => {
+    expect(decideDraftConfirmation({ status: "submitting" })).toMatchObject({
+      outcome: "rejected",
+    });
+    expect(canCancelDraft({ status: "submitting" })).toBe(false);
+  });
+
   it("never submits a cancelled draft", () => {
     expect(decideDraftConfirmation({ status: "cancelled" })).toMatchObject({ outcome: "rejected" });
   });

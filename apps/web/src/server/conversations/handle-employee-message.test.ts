@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { conversations, messages } from "../database/schema";
 import { cancelDraft, confirmDraft } from "../drafts/decide-draft";
+import { editDraft } from "../drafts/edit-draft";
 import { startChatHarness } from "../testing/chat-harness";
 
 const harnesses: Array<{ close: () => Promise<void> }> = [];
@@ -82,6 +83,19 @@ describe("R2 confirming a draft", () => {
       status: "unavailable",
       message: expect.stringContaining("rascunho ficou salvo"),
     });
+    expect(await confirmDraft(ana, "D-1", chat.dependencies)).toMatchObject({
+      status: "confirmed",
+    });
+  });
+
+  it("freezes edits after a confirmation attempt, so the retry keeps the same idempotent body", async () => {
+    const chat = await harness(draftPlaybook);
+    const ana = chat.employee("employee-ana");
+    await chat.send(ana, "Só eu.");
+    const broken = await harness(modelMustNotRun, { failureRate: 1 });
+    await confirmDraft(ana, "D-1", { ...chat.dependencies, tickets: broken.dependencies.tickets });
+    const edit = { title: "Outro título", description: "Outra descrição bem longa." };
+    expect(editDraft(ana, "D-1", edit, chat.database)).toBe("not_editable");
     expect(await confirmDraft(ana, "D-1", chat.dependencies)).toMatchObject({
       status: "confirmed",
     });

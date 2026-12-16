@@ -54,7 +54,7 @@ export function loadConversationTimeline(
         draft.label,
         {
           label: draft.label,
-          status: draft.state.status,
+          status: draft.state.status === "submitting" ? "pending" : draft.state.status,
           ticketRef: draft.state.status === "confirmed" ? draft.state.ticketRef : null,
         },
       ]),

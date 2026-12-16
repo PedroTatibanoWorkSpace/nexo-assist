@@ -11,6 +11,7 @@ export type StoredDraft = {
   conversationId: string;
   payload: DraftPayload;
   state: DraftState;
+  hasBeenSubmitted: boolean;
 };
 
 function draftLabel(id: number): string {
@@ -59,20 +60,40 @@ export function createDraftRepository(database: AppDatabase) {
       return database.select().from(drafts).where(inArray(drafts.id, ids)).all().map(toStoredDraft);
     },
 
+    claim(id: number, now: Date): boolean {
+      const claimed = database
+        .update(drafts)
+        .set({ status: "submitting", submittedAt: now })
+        .where(and(eq(drafts.id, id), eq(drafts.status, "pending")))
+        .returning({ id: drafts.id })
+        .all();
+      return claimed.length === 1;
+    },
+
+    release(id: number): void {
+      database
+        .update(drafts)
+        .set({ status: "pending" })
+        .where(and(eq(drafts.id, id), eq(drafts.status, "submitting")))
+        .run();
+    },
+
     confirm(id: number, ticketRef: string, now: Date): void {
       database
         .update(drafts)
         .set({ status: "confirmed", ticketRef, decidedAt: now })
-        .where(eq(drafts.id, id))
+        .where(and(eq(drafts.id, id), eq(drafts.status, "submitting")))
         .run();
     },
 
-    cancel(id: number, now: Date): void {
-      database
+    cancel(id: number, now: Date): boolean {
+      const cancelled = database
         .update(drafts)
         .set({ status: "cancelled", decidedAt: now })
-        .where(eq(drafts.id, id))
-        .run();
+        .where(and(eq(drafts.id, id), eq(drafts.status, "pending")))
+        .returning({ id: drafts.id })
+        .all();
+      return cancelled.length === 1;
     },
   };
 }
@@ -120,12 +141,15 @@ function toStoredDraft(row: typeof drafts.$inferSelect): StoredDraft {
       ? { status: "confirmed", ticketRef: row.ticketRef }
       : row.status === "cancelled"
         ? { status: "cancelled" }
-        : { status: "pending" };
+        : row.status === "submitting"
+          ? { status: "submitting" }
+          : { status: "pending" };
   return {
     id: row.id,
     label: draftLabel(row.id),
     conversationId: row.conversationId,
     payload: draftPayloadSchema.parse(row.payload),
     state,
+    hasBeenSubmitted: row.submittedAt !== null,
   };
 }

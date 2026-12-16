@@ -3,7 +3,10 @@ import type { TicketRef } from "./ticket";
 export type DraftKind = "create" | "update" | "reopen";
 
 export type DraftState =
-  { status: "pending" } | { status: "confirmed"; ticketRef: TicketRef } | { status: "cancelled" };
+  | { status: "pending" }
+  | { status: "submitting" }
+  | { status: "confirmed"; ticketRef: TicketRef }
+  | { status: "cancelled" };
 
 export type DraftConfirmation =
   | { outcome: "submit" }
@@ -14,6 +17,8 @@ export function decideDraftConfirmation(draft: DraftState): DraftConfirmation {
   switch (draft.status) {
     case "pending":
       return { outcome: "submit" };
+    case "submitting":
+      return { outcome: "rejected", reason: "A confirmação deste rascunho já está em andamento." };
     case "confirmed":
       return { outcome: "already_confirmed", ticketRef: draft.ticketRef };
     case "cancelled":

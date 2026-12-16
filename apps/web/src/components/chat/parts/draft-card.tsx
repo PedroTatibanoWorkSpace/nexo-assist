@@ -1,7 +1,6 @@
 "use client";
 
 import type { DraftSnapshot } from "@nexo/agent/message-parts";
-import { policy } from "@nexo/core";
 import { Check, CircleSlash, Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { DraftStatus } from "@/conversation/chat-contract";
@@ -10,7 +9,7 @@ import { cn } from "../../ui/class-names";
 import { formatDue } from "../format-time";
 import { PriorityDot } from "../status-dot";
 
-export type DraftEdit = { title: string; description: string; category: string };
+export type DraftEdit = { title: string; description: string };
 
 type DraftCardProps = {
   draftId: string;
@@ -90,7 +89,6 @@ export function DraftCard({
             initial={{
               title,
               description: edited?.description ?? draft.description,
-              category: edited?.category ?? categoryIdOf(draft.categoryLabel),
             }}
             isBusy={isBusy}
             onSave={(edit) =>
@@ -115,9 +113,7 @@ export function DraftCard({
               <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 border-t border-line pt-3 text-sm sm:grid-cols-[1fr_1.6fr_1fr]">
                 <div>
                   <dt className="text-[13px] text-muted">Categoria</dt>
-                  <dd className="mt-0.5 text-ink">
-                    {edited ? labelOfCategory(edited.category) : draft.categoryLabel}
-                  </dd>
+                  <dd className="mt-0.5 text-ink">{draft.categoryLabel}</dd>
                 </div>
                 <div>
                   <dt className="text-[13px] text-muted">Prioridade</dt>
@@ -235,20 +231,6 @@ function DraftEditor({
           onChange={(event) => setEdit({ ...edit, description: event.target.value })}
         />
       </label>
-      <label className="block text-[13px] text-muted">
-        Categoria
-        <select
-          className={cn(field, "mt-1 bg-white")}
-          value={edit.category}
-          onChange={(event) => setEdit({ ...edit, category: event.target.value })}
-        >
-          {policy.categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.label}
-            </option>
-          ))}
-        </select>
-      </label>
       <div className="flex gap-2">
         <Button type="submit" disabled={isBusy}>
           Salvar
@@ -259,12 +241,4 @@ function DraftEditor({
       </div>
     </form>
   );
-}
-
-function categoryIdOf(label: string): string {
-  return policy.categories.find((category) => category.label === label)?.id ?? "other";
-}
-
-function labelOfCategory(id: string): string {
-  return policy.categories.find((category) => category.id === id)?.label ?? id;
 }
