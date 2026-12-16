@@ -42,7 +42,7 @@ export function ConversationList({
   return (
     <section
       aria-label="Conversas"
-      className="flex w-[350px] shrink-0 flex-col border-r border-line bg-white"
+      className="flex w-[364px] shrink-0 flex-col border-r border-line bg-white"
     >
       <header className="space-y-3 px-4 pt-5 pb-3">
         <div className="flex items-center justify-between">
