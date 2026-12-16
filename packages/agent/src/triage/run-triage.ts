@@ -74,8 +74,8 @@ function renderRequest(input: TriageInput): string {
     .map((turn) => `${turn.role === "employee" ? "Funcionário" : "Assistente"}: ${turn.text}`)
     .join("\n");
   return [
-    renderTurnContext(input.requester, input.summary, input.now),
     `<conversa>\n${transcript || "(sem mensagens anteriores)"}\n</conversa>`,
+    renderTurnContext(input.requester, input.summary, input.now),
     wrapMessage(input.message),
   ].join("\n");
 }

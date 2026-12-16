@@ -8,7 +8,7 @@ export type ModelPrices = {
 type CallOptions = {
   thinking: { type: "disabled" } | { type: "between_tools" };
   effort: "low" | "medium" | "high";
-  cacheControl: { type: "ephemeral" };
+  cacheControl?: { type: "ephemeral" };
   structuredOutputMode?: "outputFormat";
 };
 
@@ -38,7 +38,6 @@ export const modelCatalog: Record<string, ModelProfile> = {
       thinking: { type: "disabled" },
       effort: "low",
       structuredOutputMode: "outputFormat",
-      cacheControl,
     },
     responderOptions: { thinking: { type: "disabled" }, effort: "low", cacheControl },
   },
@@ -55,7 +54,6 @@ export const modelCatalog: Record<string, ModelProfile> = {
       thinking: { type: "disabled" },
       effort: "low",
       structuredOutputMode: "outputFormat",
-      cacheControl,
     },
     responderOptions: { thinking: { type: "disabled" }, effort: "low", cacheControl },
   },
@@ -72,7 +70,6 @@ export const modelCatalog: Record<string, ModelProfile> = {
       thinking: { type: "between_tools" },
       effort: "low",
       structuredOutputMode: "outputFormat",
-      cacheControl,
     },
     responderOptions: { thinking: { type: "between_tools" }, effort: "low", cacheControl },
   },
