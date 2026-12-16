@@ -39,6 +39,7 @@ export async function runResponder(input: ResponderInput): Promise<ResponderOutc
   });
   let text = "";
   let isNewStep = false;
+  let streamFailure: unknown = null;
   try {
     const stream = await agent.stream(buildMessages(input), {
       maxSteps,
@@ -47,6 +48,12 @@ export async function runResponder(input: ResponderInput): Promise<ResponderOutc
       abortSignal: combineSignals(input.signal, timeoutMs),
     });
     for await (const chunk of stream.fullStream) {
+      if (chunk.type === "error") {
+        streamFailure = chunk.payload.error;
+      }
+      if (chunk.type === "abort") {
+        streamFailure = new DOMException("Responder aborted", "AbortError");
+      }
       if (chunk.type === "step-start") {
         isNewStep = text.length > 0;
       }
@@ -62,6 +69,9 @@ export async function runResponder(input: ResponderInput): Promise<ResponderOutc
     const finishReason = await stream.finishReason;
     if (finishReason === "content-filter") {
       return { status: "failed", failure: "refusal", text, usage };
+    }
+    if (streamFailure !== null || finishReason === "error" || finishReason === "aborted") {
+      return { status: "failed", failure: classifyModelError(streamFailure), text, usage };
     }
     return { status: "ok", text: text.trim(), usage };
   } catch (error) {
