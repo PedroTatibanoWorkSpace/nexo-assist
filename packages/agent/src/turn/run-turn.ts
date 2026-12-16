@@ -85,6 +85,8 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
     isUnclear: outcome.triage?.intent === "unclear",
     trace: buildTrace({
       ...outcome,
+      rationaleWithoutTriage:
+        triageOutcome.status === "failed" ? `A triagem falhou (${triageOutcome.failure}).` : "",
       steps: recorder.steps,
       handoff: outcome.handoff && { reason: outcome.handoff.reason, queue: outcome.handoff.queue },
       usage,

@@ -26,6 +26,20 @@ export function findDuplicatesTool(context: ToolContext) {
         context.seenTickets.set(ticket.ref, ticket);
       }
       const candidates = findDuplicateCandidates(tickets, category, context.now());
+      const refs = (list: typeof tickets) => list.map((ticket) => ticket.ref).join(", ");
+      context.recorder.recordRule({
+        rule: "R3",
+        detail:
+          candidates.open.length === 0
+            ? "Nenhum chamado aberto da mesma categoria."
+            : `Abertos da mesma categoria para comparar: ${refs(candidates.open)}.`,
+      });
+      if (candidates.reopenable.length > 0) {
+        context.recorder.recordRule({
+          rule: "R4",
+          detail: `Resolvidos há pouco que podem ser reabertos: ${refs(candidates.reopenable)}.`,
+        });
+      }
       const describe = (ticket: (typeof tickets)[number]) => ({
         ...describeTicketForModel(ticket),
         description: ticket.description,

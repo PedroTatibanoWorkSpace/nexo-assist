@@ -14,6 +14,7 @@ import type { ModelUsage } from "../model/model-usage";
 
 type TraceInput = {
   triage: Triage | null;
+  rationaleWithoutTriage: string;
   steps: ToolStep[];
   rules: RuleFiring[];
   proposedAction: TurnAction | null;
@@ -31,7 +32,7 @@ export function buildTrace(input: TraceInput): DecisionTrace {
     version: 1,
     understood: {
       intent: input.triage?.intent ?? null,
-      rationale: input.triage?.rationale ?? "A triagem não respondeu.",
+      rationale: input.triage?.rationale ?? input.rationaleWithoutTriage,
       facts: input.triage ? describeFacts(input.triage) : [],
     },
     steps: input.steps,
