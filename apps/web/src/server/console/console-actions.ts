@@ -33,8 +33,10 @@ export function applyConsoleAction(
   if (!canTransitionConversation(conversation.status, transitions[action])) {
     return { status: "rejected", message: "A conversa mudou de estado. Atualize a lista." };
   }
-  if (action === "close" && conversation.assigneeId !== analyst.id) {
-    return { status: "rejected", message: "Só quem está atendendo encerra a conversa." };
+  const isTakenByColleague =
+    conversation.status === "with_analyst" && conversation.assigneeId !== analyst.id;
+  if (action !== "assume" && isTakenByColleague) {
+    return { status: "rejected", message: "Só quem está atendendo devolve ou encerra a conversa." };
   }
   conversations.update(conversationId, {
     status: transitionConversation(conversation.status, transitions[action]),

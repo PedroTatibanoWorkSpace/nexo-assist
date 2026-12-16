@@ -68,6 +68,24 @@ describe("analyst console", () => {
     expect(analystMessages.map((message) => message.content)).toEqual(["Oi, Ana"]);
   });
 
+  it("does not let a colleague return or close a conversation someone else assumed", async () => {
+    const { chat, conversationId, now } = await transferredConversation();
+    applyConsoleAction(
+      chat.employee("analyst-rafael"),
+      conversationId,
+      "assume",
+      chat.database,
+      now,
+    );
+    const marina = chat.employee("analyst-marina");
+    expect(applyConsoleAction(marina, conversationId, "return", chat.database, now)).toMatchObject({
+      status: "rejected",
+    });
+    expect(applyConsoleAction(marina, conversationId, "close", chat.database, now)).toMatchObject({
+      status: "rejected",
+    });
+  });
+
   it("returns a conversation to the agent with a fresh message counter", async () => {
     const { chat, conversationId, now } = await transferredConversation();
     const rafael = chat.employee("analyst-rafael");
