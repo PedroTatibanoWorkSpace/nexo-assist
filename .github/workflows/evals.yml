@@ -1,0 +1,36 @@
+name: Evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Modelos separados por vírgula
+        default: claude-haiku-5-5,claude-sonnet-5-5
+      runs:
+        description: Execuções por cenário
+        default: "3"
+      budget:
+        description: Teto de gasto da rodada, em dólares
+        default: "5"
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm eval -- --models "${{ inputs.models }}" --runs "${{ inputs.runs }}" --budget "${{ inputs.budget }}"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evals
+          path: |
+            docs/evals.md
+            docs/evals/
