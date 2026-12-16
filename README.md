@@ -101,7 +101,7 @@ O chamado só é criado quando o funcionário clica em Confirmar. A rota chama o
 
 ### Confiança
 
-A confiança mostrada não é só a que o modelo declara. Ela parte da autoavaliação da triagem e desconta penalidades objetivas: campos obrigatórios faltando, mais de um chamado que pode ser o citado, pedido confuso e resposta que não usou nenhuma tool da intenção. A fórmula está em `packages/core/src/confidence/confidence.ts`, com testes. As evals medem a calibração: o acerto por faixa de confiança.
+A confiança mostrada não é só a que o modelo declara. Ela parte da autoavaliação da triagem e desconta penalidades objetivas: mais de um chamado que pode ser o citado, pedido confuso e resposta que não usou nenhuma tool da intenção. A primeira versão também descontava campos obrigatórios faltando; as evals mostraram que isso transferia conversas que só precisavam de uma pergunta, e a penalidade saiu ([ADR 0003](docs/adr/0003-confidence-penalties-revised-by-evals.md)). A fórmula está em `packages/core/src/confidence/confidence.ts`, com testes. As evals medem a calibração: o acerto por faixa de confiança.
 
 ### O painel de decisão
 
