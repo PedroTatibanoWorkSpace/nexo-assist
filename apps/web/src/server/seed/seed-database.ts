@@ -1,9 +1,23 @@
 import type { AppDatabase } from "../database/open-database";
-import { sessions, users } from "../database/schema";
+import {
+  conversationEvents,
+  conversations,
+  decisionTraces,
+  drafts,
+  messages,
+  sessions,
+  users,
+} from "../database/schema";
 import { seedPeople } from "./people";
+import { seedConversationsInto } from "./seed-conversations";
 
 export function seedDatabase(database: AppDatabase, now: Date): void {
   database.transaction((transaction) => {
+    transaction.delete(decisionTraces).run();
+    transaction.delete(drafts).run();
+    transaction.delete(messages).run();
+    transaction.delete(conversationEvents).run();
+    transaction.delete(conversations).run();
     transaction.delete(sessions).run();
     transaction.delete(users).run();
     transaction
@@ -15,6 +29,7 @@ export function seedDatabase(database: AppDatabase, now: Date): void {
         })),
       )
       .run();
+    seedConversationsInto(transaction, now);
   });
 }
 

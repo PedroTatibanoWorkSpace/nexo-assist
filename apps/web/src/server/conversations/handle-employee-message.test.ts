@@ -161,9 +161,10 @@ describe("turn gates in the web app", () => {
 
   it("rejects an empty message without storing it", async () => {
     const chat = await harness(modelMustNotRun);
+    const before = chat.database.select().from(messages).all().length;
     const events = await chat.send(chat.employee("employee-ana"), "   ");
     expect(events).toEqual([{ type: "rejected", reason: "Escreva o que está acontecendo." }]);
-    expect(chat.database.select().from(messages).all()).toHaveLength(0);
+    expect(chat.database.select().from(messages).all()).toHaveLength(before);
   });
 });
 
@@ -180,7 +181,11 @@ describe("handoff from the agent", () => {
     const events = await chat.send(chat.employee("employee-ana"), "Quero falar com um analista");
     const done = events.at(-1);
     expect(done).toMatchObject({ type: "done", conversation: { status: "waiting_analyst" } });
-    const stored = chat.database.select().from(conversations).get();
+    const stored = chat.database
+      .select()
+      .from(conversations)
+      .where(eq(conversations.employeeId, "employee-ana"))
+      .get();
     expect(stored).toMatchObject({
       handoffReason: "employee_request",
       handoffQueue: "N2",
