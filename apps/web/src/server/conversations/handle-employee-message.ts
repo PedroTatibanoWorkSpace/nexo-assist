@@ -5,6 +5,7 @@ import type { ChatMessage, ChatStreamEvent } from "@/conversation/chat-contract"
 import type { SessionUser } from "../auth/session";
 import type { AppDatabase } from "../database/open-database";
 import { createDraftRepository } from "../drafts/draft-repository";
+import { publishConversationChange } from "../realtime/conversation-bus";
 import { createTraceRepository } from "../traces/trace-repository";
 import { type Conversation, createConversationRepository } from "./conversation-repository";
 import { viewConversation, viewMessage } from "./conversation-views";
@@ -23,9 +24,18 @@ export async function handleEmployeeMessage(
   employee: SessionUser,
   text: string,
   dependencies: ChatDependencies,
-  emit: (event: ChatStreamEvent) => void,
+  emitToEmployee: (event: ChatStreamEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {
+  const emit = (event: ChatStreamEvent) => {
+    emitToEmployee(event);
+    if (event.type === "accepted" || event.type === "done") {
+      publishConversationChange({
+        conversationId: event.type === "done" ? event.conversation.id : conversation.id,
+        employeeId: employee.id,
+      });
+    }
+  };
   const { database, now } = dependencies;
   const conversations = createConversationRepository(database);
   const traces = createTraceRepository(database);
