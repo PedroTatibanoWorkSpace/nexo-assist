@@ -12,7 +12,7 @@ O agent conversa com o funcionário e age sobre um sistema de chamados legado, q
 - **`packages/core` é o domínio puro:** schemas zod, regras, prazo em horas úteis, matriz de prioridade, máquinas de estado e a fórmula de confiança. Não faz I/O e não conhece o modelo. As regras configuráveis ficam num arquivo só, `policy.config.ts`.
 - **`apps/tickets` é um processo HTTP separado,** com banco próprio e contrato OpenAPI. Ele simula o legado, inclusive as falhas. A web só fala com ele por `packages/tickets-client`, que trata timeout, retry, circuit breaker e idempotência.
 - **`packages/agent` interpreta e propõe.** Os agents recebem o modelo por injeção, e os testes usam um modelo falso roteirizado.
-- **`apps/web` orquestra o turno** em TypeScript comum (`runTurn`): portões sem LLM, triagem, política, responder, pós-checagem e persistência do trace.
+- **O turno é orquestrado em TypeScript comum** (`runTurn`): portões sem LLM, triagem, política, responder, pós-checagem e trace. O `runTurn` fica em `packages/agent` e a web persiste o resultado; o motivo está no ADR 0002.
 - **O modelo não tem tool que cria ou altera chamado.** Criar e atualizar só acontece quando o funcionário confirma o rascunho na interface.
 - **TypeScript 6.0,** e não o 7. O 7 é o compilador nativo e ainda não expõe a API que o Next, o knip e o drizzle-kit usam.
 

@@ -148,16 +148,16 @@ Três falhas eram da própria eval, e o verificador foi corrigido. Exemplo: o n�
 
 Limites da medição:
 
-- **Regressão, não generalização:** os mesmos cenários serviram para achar os defeitos, então os 100% mostram que o comportamento conhecido não regrediu. O próximo passo seria um conjunto separado, escrito por outra pessoa.
+- **Regressão e generalização:** os 22 cenários principais serviram para achar os defeitos, então os 100% mostram que o comportamento conhecido não regrediu. Para medir generalização, 10 cenários separados foram escritos à parte, sem ver os anteriores, e nunca guiaram correção ([`docs/evals-holdout.md`](docs/evals-holdout.md)). Resultado: 93% com o Haiku e 90% com o Sonnet, zero violações de privacidade, 100% de acerto de prioridade e de transferência. O único cenário que falhou pede um rascunho depois de duas mensagens, e o agent, corretamente, ainda perguntava quem era afetado (campo obrigatório do R1).
 - **Rodada no CI:** o workflow `Evals` do GitHub Actions roda a mesma suíte com o segredo `ANTHROPIC_API_KEY`.
 
 ## Custo e desempenho
 
 - **Sem modelo quando não precisa:** redirecionamento de escopo, portões e transferências por regra não chamam o responder.
-- **Prompt caching:** prompts de sistema e tools estáveis, com o que muda no fim da mensagem; a leitura de cache custa 10% da entrada.
+- **Prompt caching no responder:** dentro de um turno, cada passo do laço de tools reenvia o mesmo prefixo (prompt de sistema, tools e histórico), e a leitura de cache custa 10% da entrada. A triagem é uma chamada única por turno, cujo único bloco que muda é o último, e fica sem cache: marcar o fim só pagaria a escrita.
 - **Menor privilégio também corta tokens:** cada intenção recebe só as suas tools.
 - **Histórico curto:** últimos 8 turnos mais o resumo acumulado da triagem.
-- **Teto de saída** em cada chamada e thinking desligado na triagem.
+- **Teto de saída** em cada chamada, e a triagem sem raciocínio estendido no Haiku; no Sonnet 5.5, que não aceita desligar, o raciocínio fica só entre tools.
 - **Teto de gasto diário** (`DAILY_BUDGET_USD`): ao estourar, o agent transfere em vez de chamar o modelo.
 
 O custo e a latência de cada turno ficam no trace e aparecem no painel. Nas evals, a conversa média custou cerca de US$ 0,0015 com o Haiku e US$ 0,019 com o Sonnet, nas tabelas de preço do catálogo. A meta era ficar abaixo de US$ 0,01 por conversa com o Haiku.
