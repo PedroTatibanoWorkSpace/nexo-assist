@@ -16,7 +16,12 @@ export type ConfidenceContext = {
 export type TurnPlan = { confidence: ConfidenceAssessment; rules: RuleFiring[] } & (
   | { action: "redirect"; message: string }
   | { action: "handoff"; reason: HandoffReason }
-  | { action: "respond"; intent: RespondingIntent; tools: readonly ToolName[] }
+  | {
+      action: "respond";
+      intent: RespondingIntent;
+      tools: readonly ToolName[];
+      requiresTool: boolean;
+    }
 );
 
 export type RespondingIntent = keyof typeof policy.toolsByIntent;
@@ -59,6 +64,7 @@ export function planTurn(triage: Triage, context: ConfidenceContext): TurnPlan {
       action: "respond",
       intent: "unclear",
       tools: policy.toolsByIntent.unclear,
+      requiresTool: false,
       confidence,
       rules: [],
     };
@@ -76,7 +82,18 @@ export function planTurn(triage: Triage, context: ConfidenceContext): TurnPlan {
     });
   }
   const intent = isRespondingIntent(triage.intent) ? triage.intent : "unclear";
-  return { action: "respond", intent, tools: policy.toolsByIntent[intent], confidence, rules: [] };
+  return {
+    action: "respond",
+    intent,
+    tools: policy.toolsByIntent[intent],
+    requiresTool: isAnsweredFromTools(intent),
+    confidence,
+    rules: [],
+  };
+}
+
+export function isAnsweredFromTools(intent: Intent): boolean {
+  return policy.intentsAnsweredFromTools.some((answered) => answered === intent);
 }
 
 export function percent(score: number): string {

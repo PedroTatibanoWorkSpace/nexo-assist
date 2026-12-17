@@ -116,3 +116,21 @@ describe("R5b critical cases detected by the triage", () => {
     expect(planTurn({ ...outage, affected: "unknown" }, context).action).toBe("respond");
   });
 });
+
+describe("grounded answers", () => {
+  it("requires a tool before answering a status question or a how-to question", () => {
+    for (const intent of ["ticket_status", "question"] as const) {
+      expect(planTurn(buildTriage({ intent }), context)).toMatchObject({
+        action: "respond",
+        requiresTool: true,
+      });
+    }
+  });
+
+  it("lets the model talk first when it is collecting data for a new ticket", () => {
+    expect(planTurn(buildTriage({ intent: "new_ticket" }), context)).toMatchObject({
+      action: "respond",
+      requiresTool: false,
+    });
+  });
+});

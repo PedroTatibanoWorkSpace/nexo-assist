@@ -1,10 +1,15 @@
 import type { ConfidenceAssessment } from "../confidence/confidence";
 import type { RuleFiring } from "../decision/rules";
 import { decideHandoff, type HandoffDecision, type HandoffReason } from "../handoff/handoff";
-import { policy } from "../policy.config";
 import type { Priority } from "../priority/priority";
 import type { Triage } from "../triage/triage";
-import { assessTurnConfidence, type ConfidenceContext, percent, type ToolName } from "./plan-turn";
+import {
+  assessTurnConfidence,
+  type ConfidenceContext,
+  isAnsweredFromTools,
+  percent,
+  type ToolName,
+} from "./plan-turn";
 
 export type ResponseEvidence = {
   calledTools: readonly ToolName[];
@@ -24,7 +29,7 @@ export function reviewResponse(
   context: ConfidenceContext,
   evidence: ResponseEvidence,
 ): ResponseReview {
-  const needsTools = policy.intentsAnsweredFromTools.some((intent) => intent === triage.intent);
+  const needsTools = isAnsweredFromTools(triage.intent);
   const consultedSomething = evidence.calledTools.some(
     (tool) => tool !== "askOptions" && tool !== "requestHandoff",
   );
