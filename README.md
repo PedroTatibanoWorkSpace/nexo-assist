@@ -80,7 +80,7 @@ Cada mensagem passa por `runTurn` (`packages/agent/src/turn/run-turn.ts`):
 1. **Portões sem modelo.** Conversa com analista: grava a mensagem e o agent fica em silêncio. Mensagem vazia ou longa demais: recusa. Limite de 30 mensagens ou teto de gasto do dia: transfere para um analista.
 2. **Triagem.** Uma chamada curta, com saída estruturada validada por zod: intenção, dados extraídos (chamado, categoria, tipo, afetados, sinais de urgência), autoavaliação de confiança, justificativa e um resumo acumulado da conversa.
 3. **Política, em código.** Fora de TI: redireciona com texto pronto, sem segunda chamada. Pedido de analista ou confiança abaixo do limiar: transfere. Nos outros casos, libera ao responder só as tools daquela intenção.
-4. **Responder.** Agent com tools e streaming. As tools recebem a identidade da sessão por closure; o modelo nunca informa de quem é o dado. **Nenhuma tool cria ou altera chamado:** elas só propõem rascunhos.
+4. **Responder.** Agent com tools. Cada tool aparece na tela no momento em que roda ("consultou seus chamados"); o texto da resposta chega inteiro no fim do turno, sem a narração das etapas de busca e sem parágrafo repetido. As tools recebem a identidade da sessão por closure; o modelo nunca informa de quem é o dado. **Nenhuma tool cria ou altera chamado:** elas só propõem rascunhos.
 5. **Pós-checagem, em código.** Rascunho crítico: transfere na hora. Chamado vencido na resposta: garante a oferta de um analista. Resposta sem usar nenhuma tool da intenção: a confiança cai e, abaixo do limiar, transfere.
 6. **Persistência.** Mensagem, cards e trace vão para o banco e para a tela.
 
@@ -189,6 +189,7 @@ O padrão é o Claude Sonnet 5.5 (`AGENT_MODEL=claude-sonnet-5-5`), escolhido pe
 - **FTS5 em vez de busca vetorial:** para oito artigos, texto com bm25 e remoção de acentos acerta e não custa nada.
 - **Triagem e responder em duas chamadas:** a triagem barata decide antes de liberar tools e deixa a política em código entre as duas. Custa uma chamada a mais por turno.
 - **Confiança heurística:** é uma fórmula, não um modelo calibrado. As evals medem o quanto ela acerta por faixa.
+- **Resposta inteira em vez de palavra por palavra:** com a API real, o modelo escreve "vou verificar…" antes de cada tool e às vezes repete a resposta depois dela. Os passos aparecem ao vivo e o texto chega no fim do turno, já limpo. Custa a sensação de digitação; o funcionário nunca lê narração nem resposta dobrada.
 - **Feriados fora do cálculo de prazo.**
 - **Números da tela de login** são decorativos.
 
