@@ -184,7 +184,6 @@ O padrão é o Claude Haiku 5.5 (`AGENT_MODEL=claude-haiku-5-5`). Nos 22 cenári
 
 ## O que faria com mais tempo
 
-- Um conjunto de cenários separado, que nunca guie correções, para medir generalização.
 - Rodar as evals no CI a cada mudança de prompt, com piso por cenário.
 - Calibrar a confiança com regressão sobre os resultados das evals.
 - Feriados por cidade no cálculo de prazo.
