@@ -595,27 +595,27 @@
   "calibration": [
     {
       "range": "abaixo de 60%",
-      "runs": 3,
+      "runs": 5,
       "passRate": 1
     },
     {
       "range": "60% a 80%",
-      "runs": 6,
+      "runs": 2,
       "passRate": 1
     },
     {
       "range": "80% ou mais",
-      "runs": 57,
+      "runs": 59,
       "passRate": 1
     }
   ],
   "latencyMs": {
-    "p50": 12891,
-    "p95": 23288
+    "p50": 5767,
+    "p95": 8966
   },
   "costPerConversationUsd": {
-    "mean": 0.01860319696969697,
-    "p95": 0.05412
+    "mean": 0.021708030303030302,
+    "p95": 0.056447
   },
-  "totalCostUsd": 1.227811
+  "totalCostUsd": 1.4327299999999998
 }

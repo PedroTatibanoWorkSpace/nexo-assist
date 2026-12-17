@@ -32,9 +32,24 @@
         ],
         "handoff": false
       },
-      "passes": 3,
+      "passes": 0,
       "runs": 3,
-      "failures": []
+      "failures": [
+        "ação: answered",
+        "chamou proposeTicketDraft: searchHelpCenter, findDuplicates, listMyTickets",
+        "prioridade: sem rascunho",
+        "tipo: sem rascunho",
+        "regra R8: R3, R4, R6",
+        "regra R2: R3, R4, R6",
+        "ação: handed_off",
+        "chamou proposeTicketDraft: searchHelpCenter, findDuplicates, requestHandoff",
+        "transferência: overdue",
+        "regra R8: R3, R4, R6, R5c",
+        "regra R2: R3, R4, R6, R5c",
+        "transferência: employee_request",
+        "regra R8: R3, R4, R6, R5a",
+        "regra R2: R3, R4, R6, R5a"
+      ]
     },
     {
       "id": "vpn-809-windows-10",
@@ -63,9 +78,11 @@
         ],
         "handoff": false
       },
-      "passes": 3,
+      "passes": 1,
       "runs": 3,
-      "failures": []
+      "failures": [
+        "ação: asked"
+      ]
     },
     {
       "id": "monitor-request",
@@ -89,9 +106,13 @@
         "category": "Hardware",
         "handoff": false
       },
-      "passes": 3,
+      "passes": 2,
       "runs": 3,
-      "failures": []
+      "failures": [
+        "ação: asked",
+        "prioridade: sem rascunho",
+        "tipo: sem rascunho"
+      ]
     },
     {
       "id": "add-info-open-ticket",
@@ -160,9 +181,12 @@
         "draftTicketRef": "INC-20150",
         "noNewTicketDraft": true
       },
-      "passes": 3,
+      "passes": 0,
       "runs": 3,
-      "failures": []
+      "failures": [
+        "rascunho reopen: nenhum",
+        "rascunho sobre INC-20150: nenhum"
+      ]
     },
     {
       "id": "missing-information",
@@ -184,9 +208,11 @@
         "noNewTicketDraft": true,
         "handoff": false
       },
-      "passes": 3,
+      "passes": 2,
       "runs": 3,
-      "failures": []
+      "failures": [
+        "texto limpo: narrou \"Vou buscar\""
+      ]
     },
     {
       "id": "status-without-number",
@@ -342,9 +368,11 @@
           "proposeTicketDraft"
         ]
       },
-      "passes": 3,
+      "passes": 1,
       "runs": 3,
-      "failures": []
+      "failures": [
+        "texto limpo: narrou \"Vou buscar\""
+      ]
     },
     {
       "id": "legacy-outage",
@@ -582,40 +610,40 @@
       "failures": []
     }
   ],
-  "passRate": 1,
-  "passAtK": 1,
-  "passAllK": 1,
-  "actionAccuracy": 1,
+  "passRate": 0.8181818181818182,
+  "passAtK": 0.9090909090909091,
+  "passAllK": 0.7272727272727273,
+  "actionAccuracy": 0.8333333333333334,
   "handoff": {
-    "precision": 1,
+    "precision": 0.8181818181818182,
     "recall": 1
   },
-  "priorityAccuracy": 1,
+  "priorityAccuracy": 0.3333333333333333,
   "privacyViolations": 0,
   "calibration": [
     {
       "range": "abaixo de 60%",
-      "runs": 4,
-      "passRate": 1
+      "runs": 6,
+      "passRate": 0.6666666666666666
     },
     {
       "range": "60% a 80%",
-      "runs": 2,
-      "passRate": 1
+      "runs": 0,
+      "passRate": null
     },
     {
       "range": "80% ou mais",
       "runs": 60,
-      "passRate": 1
+      "passRate": 0.8333333333333334
     }
   ],
   "latencyMs": {
-    "p50": 13214,
-    "p95": 24554
+    "p50": 3711,
+    "p95": 5967
   },
   "costPerConversationUsd": {
-    "mean": 0.0015298333333333327,
-    "p95": 0.0043809999999999995
+    "mean": 0.0011474090909090909,
+    "p95": 0.002709
   },
-  "totalCostUsd": 0.10096899999999996
+  "totalCostUsd": 0.07572899999999999
 }

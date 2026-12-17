@@ -312,14 +312,14 @@
         "handoff": false
       },
       "passes": 0,
-      "runs": 3,
+      "runs": 2,
       "failures": [
         "tipo: sem rascunho",
         "rascunho create: nenhum"
       ]
     }
   ],
-  "passRate": 0.9,
+  "passRate": 0.9310344827586207,
   "passAtK": 0.9,
   "passAllK": 0.9,
   "actionAccuracy": 1,
@@ -342,17 +342,17 @@
     },
     {
       "range": "80% ou mais",
-      "runs": 30,
-      "passRate": 0.9
+      "runs": 29,
+      "passRate": 0.9310344827586207
     }
   ],
   "latencyMs": {
-    "p50": 12245,
-    "p95": 17089
+    "p50": 6218,
+    "p95": 9808
   },
   "costPerConversationUsd": {
-    "mean": 0.023188099999999996,
-    "p95": 0.061822999999999996
+    "mean": 0.024363000000000003,
+    "p95": 0.059416
   },
-  "totalCostUsd": 0.6956429999999999
+  "totalCostUsd": 0.7065270000000001
 }
