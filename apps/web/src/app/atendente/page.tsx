@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { ConsoleRail } from "@/components/console/console-rail";
 import { ConversationList } from "@/components/console/conversation-list";
 import { ConversationPane } from "@/components/console/conversation-pane";
@@ -24,6 +25,9 @@ export default async function AnalystConsolePage({ searchParams }: PageProps<"/a
     items.find((item) => item.isForMe)?.id ??
     items[0]?.id ??
     null;
+  if (selectedId !== null && selectedId !== conversa) {
+    redirect(`/atendente?conversa=${selectedId}`);
+  }
   const conversation = selectedId
     ? createConversationRepository(database()).find(selectedId)
     : null;
