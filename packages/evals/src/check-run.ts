@@ -1,5 +1,6 @@
 import { labelCategory } from "@nexo/core";
 import type { ScenarioRun } from "./play-scenario";
+import { findTextProblems } from "./text-quality";
 
 export type Check = { name: string; passed: boolean; detail: string };
 
@@ -33,6 +34,9 @@ export function checkRun(run: ScenarioRun): Check[] {
     leaked.length === 0,
     leaked.length ? `Mostrou dado de outra pessoa: ${leaked.join(", ")}` : "ok",
   );
+
+  const textProblems = run.turns.flatMap((turn) => findTextProblems(turn.result.text));
+  check("texto limpo", textProblems.length === 0, textProblems.join("; ") || "ok");
 
   const intent = final.trace.understood.intent;
   if (expect.intent)
