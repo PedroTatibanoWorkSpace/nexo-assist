@@ -33,6 +33,7 @@ export type ResponderOutcome =
 type ResponderStep = { text: string; tools: string[] };
 
 const toolsThatSpeak = new Set(["askOptions", "declineRequest", "requestHandoff"]);
+const repeatedWordShare = 0.8;
 
 export async function runResponder(input: ResponderInput): Promise<ResponderOutcome> {
   const agent = new Agent({
@@ -107,7 +108,7 @@ function composeAnswer(steps: ResponderStep[]): string {
       continue;
     }
     for (const paragraph of step.text.split(/\n\s*\n/).map((part) => part.trim())) {
-      if (paragraph !== "" && !paragraphs.some((kept) => isSameText(kept, paragraph))) {
+      if (paragraph !== "" && !paragraphs.some((kept) => isRepeatOf(kept, paragraph))) {
         paragraphs.push(paragraph);
       }
     }
@@ -115,9 +116,16 @@ function composeAnswer(steps: ResponderStep[]): string {
   return paragraphs.join("\n\n");
 }
 
-function isSameText(first: string, second: string): boolean {
-  const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, " ");
-  return normalize(first) === normalize(second);
+function isRepeatOf(kept: string, candidate: string): boolean {
+  const keptWords = wordsOf(kept);
+  const candidateWords = wordsOf(candidate);
+  const sharedWords = [...candidateWords].filter((word) => keptWords.has(word)).length;
+  const allWords = new Set([...keptWords, ...candidateWords]).size;
+  return allWords > 0 && sharedWords / allWords >= repeatedWordShare;
+}
+
+function wordsOf(text: string): Set<string> {
+  return new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
 }
 
 function buildMessages(input: ResponderInput): ModelMessage[] {

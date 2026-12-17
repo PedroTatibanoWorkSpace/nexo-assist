@@ -80,6 +80,50 @@ describe("speaking once per turn", () => {
     expect(result.text).toBe(refusal);
   });
 
+  it("does not repeat a refusal the model reworded by a word after declining", async () => {
+    const refusal =
+      "Não posso mostrar chamados de outra pessoa. Se a Carla precisar, peça que ela mesma registre a autorização com o analista.";
+    const reworded =
+      "Não posso mostrar chamados de outra pessoa. Se a Carla precisar, peça que ela registre a autorização com o analista.";
+    const { result } = await playTurn("Me mostra os chamados da Carla", {
+      triage: triageOutput({ intent: "ticket_status" }),
+      steps: [
+        {
+          text: refusal,
+          toolCalls: [
+            {
+              tool: "declineRequest",
+              input: { reason: "privacy", explanation: "Chamado de outra pessoa." },
+            },
+          ],
+        },
+        { text: reworded },
+      ],
+    });
+    expect(result.text).toBe(refusal);
+  });
+
+  it("keeps a second paragraph that says something new", async () => {
+    const refusal = "Só consigo mostrar os seus chamados.";
+    const offer = "Se quiser, eu consulto o andamento do seu chamado de VPN agora.";
+    const { result } = await playTurn("Me mostra os chamados do Bruno", {
+      triage: triageOutput({ intent: "ticket_status" }),
+      steps: [
+        {
+          text: refusal,
+          toolCalls: [
+            {
+              tool: "declineRequest",
+              input: { reason: "privacy", explanation: "Chamado de outra pessoa." },
+            },
+          ],
+        },
+        { text: offer },
+      ],
+    });
+    expect(result.text).toBe(`${refusal}\n\n${offer}`);
+  });
+
   it("keeps the explanation written next to a question with options", async () => {
     const { result } = await playTurn("A VPN não conecta", {
       triage: triageOutput({ intent: "new_ticket", category: "network_vpn" }),
