@@ -7,7 +7,7 @@ const environmentSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     ANTHROPIC_API_KEY: z.string().default(""),
-    AGENT_MODEL: z.string().default("claude-haiku-5-5"),
+    AGENT_MODEL: z.string().default("claude-sonnet-5-5"),
     APP_DATABASE_PATH: z.string().default("data/app.db"),
     SESSION_SECRET: z.string().min(32),
     DEMO_ACCESS_CODE: z.string().default(""),
