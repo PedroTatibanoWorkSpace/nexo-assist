@@ -117,7 +117,7 @@ async function handleInQueue(
     const message = reply(content, [], trace);
     conversation = await transfer(
       conversations.update(conversation.id, { messageCount: conversation.messageCount + 1 }),
-      { reason, queue, summary: conversation.summary || text, confidence: null },
+      { reason, queue, summary: conversation.summary || text, confidence: null, ticketRef: null },
     );
     emit({ type: "done", message, conversation: viewConversation(conversation) });
     return;

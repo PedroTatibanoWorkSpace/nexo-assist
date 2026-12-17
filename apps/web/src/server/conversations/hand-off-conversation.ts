@@ -14,6 +14,7 @@ export type HandoffRequest = {
   queue: Queue;
   summary: string;
   confidence: number | null;
+  ticketRef: string | null;
 };
 
 export async function handOffConversation(
@@ -23,6 +24,7 @@ export async function handOffConversation(
   handoff: HandoffRequest,
   now: Date,
 ): Promise<Conversation> {
+  const ticketRef = handoff.ticketRef ?? conversation.linkedTicketRef;
   const updated = conversations.update(conversation.id, {
     status: transitionConversation(conversation.status, "transfer"),
     handoffReason: handoff.reason,
@@ -30,6 +32,7 @@ export async function handOffConversation(
     handoffConfidence: handoff.confidence,
     handoffQueue: handoff.queue,
     handoffDueAt: computeHandoffDueAt(now),
+    linkedTicketRef: ticketRef,
     updatedAt: now,
   });
   conversations.addEvent({
@@ -39,11 +42,11 @@ export async function handOffConversation(
     detail: `Transferida para ${labelQueue(handoff.queue)}`,
     createdAt: now,
   });
-  if (conversation.linkedTicketRef) {
+  if (ticketRef) {
     await tickets
       .transferTicket(
         { role: "employee", employeeId: conversation.employeeId },
-        conversation.linkedTicketRef,
+        ticketRef,
         handoff.reason === "critical"
           ? { queue: handoff.queue, summary: handoff.summary }
           : { summary: handoff.summary },
@@ -52,7 +55,7 @@ export async function handOffConversation(
       .catch((error: unknown) =>
         logger.warn({
           event: "ticket_transfer_failed",
-          ref: conversation.linkedTicketRef,
+          ref: ticketRef,
           error: String(error),
         }),
       );

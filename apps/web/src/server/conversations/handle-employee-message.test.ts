@@ -1,4 +1,4 @@
-import { type Playbook, triageOutput } from "@nexo/agent";
+import { createScriptedModel, type Playbook, triageOutput } from "@nexo/agent";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { conversations, messages } from "../database/schema";
@@ -68,6 +68,35 @@ describe("R2 confirming a draft", () => {
     expect(created.filter((ticket) => ticket.title === "VPN não conecta, erro 809")).toHaveLength(
       1,
     );
+  });
+
+  it("tells the model on the next turn that the confirmed ticket was created", async () => {
+    const chat = await harness(draftPlaybook);
+    const ana = chat.employee("employee-ana");
+    await chat.send(ana, "Só eu, e não consigo trabalhar.");
+    await confirmDraft(ana, "D-1", chat.dependencies);
+    const prompts: string[] = [];
+    const scripted = createScriptedModel(() => ({
+      triage: triageOutput({ intent: "ticket_status", ticketRef: "INC-20520" }),
+      steps: [{ text: "O INC-20520 está aberto." }],
+    }));
+    const recording: typeof scripted = {
+      ...scripted,
+      doGenerate: (options) => {
+        prompts.push(JSON.stringify(options.prompt));
+        return scripted.doGenerate(options);
+      },
+      doStream: (options) => {
+        prompts.push(JSON.stringify(options.prompt));
+        return scripted.doStream(options);
+      },
+    };
+    await chat.send(ana, "E agora, como fica?", {
+      model: { ...chat.dependencies.model, model: recording },
+    });
+    const [triagePrompt, responderPrompt] = prompts;
+    expect(triagePrompt).toContain("Sistema: Chamado INC-20520 criado");
+    expect(responderPrompt).toContain("<evento>Chamado INC-20520 criado</evento>");
   });
 
   it("keeps the draft pending when the ticket service is down", async () => {
@@ -218,5 +247,32 @@ describe("handoff from the agent", () => {
       handoffQueue: "N2",
       handoffSummary: "Notebook lento há 6 dias, INC-20311 vencido.",
     });
+  });
+});
+
+describe("handoff of the ticket in focus", () => {
+  it("transfers the ticket the employee is asking about, not the one created earlier", async () => {
+    const chat = await harness(draftPlaybook);
+    const ana = chat.employee("employee-ana");
+    await chat.send(ana, "Só eu, e não consigo trabalhar.");
+    await confirmDraft(ana, "D-1", chat.dependencies);
+    const handoffModel = createScriptedModel(() => ({
+      triage: triageOutput({ intent: "talk_to_human", ticketRef: "INC-20311" }),
+      steps: [],
+    }));
+    await chat.send(ana, "Quero um analista para o INC-20311", {
+      model: { ...chat.dependencies.model, model: handoffModel },
+    });
+    const transferred = chat.server.database.query.ticketEvents
+      .findMany({ where: (event, { eq }) => eq(event.kind, "transferred") })
+      .sync()
+      .map((event) => event.ticketRef);
+    expect(transferred).toEqual(["INC-20311"]);
+    const stored = chat.database
+      .select()
+      .from(conversations)
+      .where(eq(conversations.employeeId, "employee-ana"))
+      .get();
+    expect(stored?.linkedTicketRef).toBe("INC-20311");
   });
 });

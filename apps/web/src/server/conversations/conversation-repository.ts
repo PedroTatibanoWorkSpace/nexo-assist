@@ -65,7 +65,17 @@ export function createConversationRepository(database: AppDatabase) {
     },
 
     history(conversationId: string): ConversationTurn[] {
-      return this.messages(conversationId).map(({ role, content }) => ({ role, text: content }));
+      const said = this.messages(conversationId).map(({ role, content, createdAt }) => ({
+        createdAt,
+        turn: { role, text: content },
+      }));
+      const happened = this.events(conversationId).map(({ detail, createdAt }) => ({
+        createdAt,
+        turn: { role: "event" as const, text: detail },
+      }));
+      return [...said, ...happened]
+        .sort((first, second) => first.createdAt.getTime() - second.createdAt.getTime())
+        .map(({ turn }) => turn);
     },
 
     addEvent(event: Omit<ConversationEvent, "id">): ConversationEvent {
