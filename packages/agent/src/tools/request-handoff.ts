@@ -1,4 +1,5 @@
 import { createTool } from "@mastra/core/tools";
+import { ticketRefSchema } from "@nexo/core";
 import { z } from "zod";
 import type { ToolContext } from "./tool-context";
 
@@ -14,10 +15,13 @@ export function requestHandoffTool(context: ToolContext) {
         .describe(
           "Resumo para o analista: o problema, o que já foi tentado e os chamados envolvidos.",
         ),
+      ticketRef: ticketRefSchema
+        .nullable()
+        .describe("O chamado de que o funcionário está falando agora. Nulo se não houver."),
     }),
-    execute: async ({ reason, summary }) => {
+    execute: async ({ reason, summary, ticketRef }) => {
       context.recorder.noteToolCall("requestHandoff");
-      context.recorder.evidence.requestedHandoff = { reason, summary };
+      context.recorder.evidence.requestedHandoff = { reason, summary, ticketRef };
       context.recorder.recordStep({
         tool: "requestHandoff",
         label: "chamou um analista",

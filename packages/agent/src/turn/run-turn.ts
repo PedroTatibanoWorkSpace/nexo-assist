@@ -14,6 +14,7 @@ import {
   type TicketRef,
   type Triage,
   type TurnAction,
+  ticketRefSchema,
 } from "@nexo/core";
 import type { TicketsClient } from "@nexo/tickets-client";
 import type { ConversationTurn } from "../conversation/conversation-turn";
@@ -51,6 +52,7 @@ export type TurnHandoff = {
   queue: Queue;
   summary: string;
   confidence: number | null;
+  ticketRef: TicketRef | null;
 };
 
 export type TurnResult = {
@@ -96,6 +98,12 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
     }),
   });
 
+  const ticketInFocus = (triage: Triage | null): TicketRef | null =>
+    recorder.evidence.requestedHandoff?.ticketRef ??
+    ticketRefSchema.safeParse(triage?.ticketRef).data ??
+    recorder.evidence.overdueTicketRefs.at(-1) ??
+    null;
+
   const handOff = (
     reason: HandoffReason,
     queue: Queue,
@@ -114,6 +122,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
           (triageOutcome.status === "ok" ? triageOutcome.triage.conversationSummary : "") ||
           input.message,
         confidence,
+        ticketRef: ticketInFocus(triageOutcome.status === "ok" ? triageOutcome.triage : null),
       },
     };
   };
@@ -160,7 +169,13 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       text,
       proposedAction: "handed_off",
       finalAction: "handed_off",
-      handoff: { reason: plan.reason, queue, summary, confidence: plan.confidence.score },
+      handoff: {
+        reason: plan.reason,
+        queue,
+        summary,
+        confidence: plan.confidence.score,
+        ticketRef: ticketInFocus(triage),
+      },
       rules: plan.rules,
     });
   }
@@ -180,6 +195,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       seenTickets,
     }),
     recorder,
+    requiresTool: plan.requiresTool,
     ...(input.signal ? { signal: input.signal } : {}),
   });
   usage = addUsage(usage, responder.usage);
@@ -192,7 +208,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
     });
     return finish({
       ...responderCommon,
-      ...handOff("model_failure", queue, responder.text, null),
+      ...handOff("model_failure", queue, "", null),
       proposedAction: inferProposedAction(recorder.evidence, recorder.parts),
       finalAction: "handed_off",
       rules: [...plan.rules, ...recorder.rules],

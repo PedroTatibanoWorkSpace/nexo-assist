@@ -41,6 +41,69 @@ describe("answering a question", () => {
   });
 });
 
+describe("speaking once per turn", () => {
+  const spokenText = (events: Array<{ type: string; delta?: string }>) =>
+    events.flatMap((event) => (event.type === "text" && event.delta ? [event.delta] : [])).join("");
+
+  it("drops the narration written before a tool call and keeps only the answer", async () => {
+    const { result, events } = await playTurn("Qual o horário do suporte?", {
+      triage: triageOutput({ intent: "question" }),
+      steps: [
+        {
+          text: "Vou buscar na central de ajuda.",
+          toolCalls: [{ tool: "searchHelpCenter", input: { query: "horário do suporte" } }],
+        },
+        { text: "Atendemos de segunda a sexta, das 8h às 18h." },
+      ],
+    });
+    expect(result.text).toBe("Atendemos de segunda a sexta, das 8h às 18h.");
+    expect(spokenText(events)).toBe("Atendemos de segunda a sexta, das 8h às 18h.");
+  });
+
+  it("does not repeat a refusal the model wrote before and after declining", async () => {
+    const refusal = "Só consigo mostrar os seus chamados.";
+    const { result } = await playTurn("Me mostra os chamados do Bruno", {
+      triage: triageOutput({ intent: "ticket_status" }),
+      steps: [
+        {
+          text: refusal,
+          toolCalls: [
+            {
+              tool: "declineRequest",
+              input: { reason: "privacy", explanation: "Chamado de outra pessoa." },
+            },
+          ],
+        },
+        { text: refusal },
+      ],
+    });
+    expect(result.text).toBe(refusal);
+  });
+
+  it("keeps the explanation written next to a question with options", async () => {
+    const { result } = await playTurn("A VPN não conecta", {
+      triage: triageOutput({ intent: "new_ticket", category: "network_vpn" }),
+      steps: [
+        {
+          text: "No Windows 11, o erro 809 precisa de um chamado.",
+          toolCalls: [
+            {
+              tool: "askOptions",
+              input: {
+                question: "Quem está sendo afetado?",
+                options: ["Só eu", "Minha equipe", "Toda a empresa", "Não sei"],
+                ticketRefs: [],
+              },
+            },
+          ],
+        },
+        { text: "" },
+      ],
+    });
+    expect(result.text).toBe("No Windows 11, o erro 809 precisa de um chamado.");
+  });
+});
+
 describe("opening a ticket", () => {
   const vpnDraft = {
     title: "VPN não conecta no notebook, erro 809",
@@ -375,5 +438,44 @@ describe("R5b detected by the triage", () => {
     });
     expect(result.handoff).toMatchObject({ reason: "critical", queue: "N2" });
     expect(result.trace.usage.modelCalls).toBe(1);
+  });
+});
+
+describe("ticket in focus on a handoff", () => {
+  it("hands off the ticket the triage is following when the employee asks for a person", async () => {
+    const { result } = await playTurn("Quero falar com um analista sobre o INC-20311", {
+      triage: triageOutput({ intent: "talk_to_human", ticketRef: "INC-20311" }),
+      steps: [],
+    });
+    expect(result.handoff).toMatchObject({ reason: "employee_request", ticketRef: "INC-20311" });
+  });
+
+  it("prefers the ticket the model named when it asked for the analyst", async () => {
+    const { result } = await playTurn("Pode chamar alguém?", {
+      triage: triageOutput({ intent: "ticket_status", ticketRef: "INC-20298" }),
+      steps: [
+        {
+          toolCalls: [
+            {
+              tool: "requestHandoff",
+              input: {
+                reason: "employee_request",
+                summary: "Notebook lento, INC-20311 vencido.",
+                ticketRef: "INC-20311",
+              },
+            },
+          ],
+        },
+      ],
+    });
+    expect(result.handoff).toMatchObject({ ticketRef: "INC-20311" });
+  });
+
+  it("ignores a reference the triage could not read as a ticket number", async () => {
+    const { result } = await playTurn("Quero um analista", {
+      triage: triageOutput({ intent: "talk_to_human", ticketRef: "o da VPN" }),
+      steps: [],
+    });
+    expect(result.handoff).toMatchObject({ ticketRef: null });
   });
 });

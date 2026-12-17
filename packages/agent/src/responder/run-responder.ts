@@ -6,7 +6,7 @@ import type { ModelProfile } from "../model/model-catalog";
 import { classifyModelError, type ModelFailure } from "../model/model-failure";
 import { emptyUsage, type ModelUsage, measureUsage } from "../model/model-usage";
 import { responderInstructions } from "../prompts/responder-prompt";
-import { wrapMessage } from "../prompts/turn-context";
+import { wrapEvent, wrapMessage } from "../prompts/turn-context";
 import { combineSignals } from "../triage/run-triage";
 import type { TurnRecorder } from "../turn/turn-recorder";
 
@@ -22,12 +22,17 @@ export type ResponderInput = {
   message: string;
   tools: ToolsInput;
   recorder: TurnRecorder;
+  requiresTool: boolean;
   signal?: AbortSignal;
 };
 
 export type ResponderOutcome =
   | { status: "ok"; text: string; usage: ModelUsage }
-  | { status: "failed"; failure: ModelFailure; text: string; usage: ModelUsage };
+  | { status: "failed"; failure: ModelFailure; usage: ModelUsage };
+
+type ResponderStep = { text: string; tools: string[] };
+
+const toolsThatSpeak = new Set(["askOptions", "declineRequest", "requestHandoff"]);
 
 export async function runResponder(input: ResponderInput): Promise<ResponderOutcome> {
   const agent = new Agent({
@@ -37,8 +42,17 @@ export async function runResponder(input: ResponderInput): Promise<ResponderOutc
     model: input.model,
     tools: input.tools,
   });
-  let text = "";
-  let isNewStep = false;
+  const steps: ResponderStep[] = [];
+  const currentStep = (): ResponderStep => {
+    const last = steps.at(-1);
+    if (last) {
+      return last;
+    }
+    const first: ResponderStep = { text: "", tools: [] };
+    steps.push(first);
+    return first;
+  };
+  const mustConsultFirst = input.requiresTool && input.profile.canRequireTool;
   let streamFailure: unknown = null;
   try {
     const stream = await agent.stream(buildMessages(input), {
@@ -46,6 +60,8 @@ export async function runResponder(input: ResponderInput): Promise<ResponderOutc
       providerOptions: { anthropic: input.profile.responderOptions },
       modelSettings: { maxOutputTokens: 900 },
       abortSignal: combineSignals(input.signal, timeoutMs),
+      prepareStep: ({ stepNumber }) =>
+        mustConsultFirst && stepNumber === 0 ? { toolChoice: "required" } : undefined,
     });
     for await (const chunk of stream.fullStream) {
       if (chunk.type === "error") {
@@ -55,28 +71,53 @@ export async function runResponder(input: ResponderInput): Promise<ResponderOutc
         streamFailure = new DOMException("Responder aborted", "AbortError");
       }
       if (chunk.type === "step-start") {
-        isNewStep = text.length > 0;
+        steps.push({ text: "", tools: [] });
       }
       if (chunk.type === "text-delta") {
-        const delta = isNewStep ? `\n\n${chunk.payload.text.trimStart()}` : chunk.payload.text;
-        isNewStep = false;
-        text += delta;
-        input.recorder.streamText(delta);
+        currentStep().text += chunk.payload.text;
+      }
+      if (chunk.type === "tool-call") {
+        currentStep().tools.push(chunk.payload.toolName);
       }
     }
-    const steps = await stream.steps;
-    const usage = measureUsage(await stream.usage, Math.max(1, steps.length), input.profile.prices);
+    const usage = measureUsage(
+      await stream.usage,
+      Math.max(1, (await stream.steps).length),
+      input.profile.prices,
+    );
     const finishReason = await stream.finishReason;
     if (finishReason === "content-filter") {
-      return { status: "failed", failure: "refusal", text, usage };
+      return { status: "failed", failure: "refusal", usage };
     }
     if (streamFailure !== null || finishReason === "error" || finishReason === "aborted") {
-      return { status: "failed", failure: classifyModelError(streamFailure), text, usage };
+      return { status: "failed", failure: classifyModelError(streamFailure), usage };
     }
-    return { status: "ok", text: text.trim(), usage };
+    const text = composeAnswer(steps);
+    input.recorder.streamText(text);
+    return { status: "ok", text, usage };
   } catch (error) {
-    return { status: "failed", failure: classifyModelError(error), text, usage: emptyUsage };
+    return { status: "failed", failure: classifyModelError(error), usage: emptyUsage };
   }
+}
+
+function composeAnswer(steps: ResponderStep[]): string {
+  const paragraphs: string[] = [];
+  for (const step of steps) {
+    if (step.tools.some((tool) => !toolsThatSpeak.has(tool))) {
+      continue;
+    }
+    for (const paragraph of step.text.split(/\n\s*\n/).map((part) => part.trim())) {
+      if (paragraph !== "" && !paragraphs.some((kept) => isSameText(kept, paragraph))) {
+        paragraphs.push(paragraph);
+      }
+    }
+  }
+  return paragraphs.join("\n\n");
+}
+
+function isSameText(first: string, second: string): boolean {
+  const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, " ");
+  return normalize(first) === normalize(second);
 }
 
 function buildMessages(input: ResponderInput): ModelMessage[] {
@@ -84,12 +125,15 @@ function buildMessages(input: ResponderInput): ModelMessage[] {
   const firstEmployee = recent.findIndex((turn) => turn.role === "employee");
   const history = firstEmployee === -1 ? [] : recent.slice(firstEmployee);
   return [
-    ...history.map(
-      (turn): ModelMessage =>
-        turn.role === "employee"
-          ? { role: "user", content: turn.text }
-          : { role: "assistant", content: turn.text },
-    ),
+    ...history.map((turn): ModelMessage => {
+      if (turn.role === "employee") {
+        return { role: "user", content: turn.text };
+      }
+      if (turn.role === "event") {
+        return { role: "user", content: wrapEvent(turn.text) };
+      }
+      return { role: "assistant", content: turn.text };
+    }),
     { role: "user", content: `${input.context}\n${wrapMessage(input.message)}` },
   ];
 }

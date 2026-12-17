@@ -4,6 +4,8 @@ import { z } from "zod";
 import { summarizeTicket } from "./ticket-views";
 import type { ToolContext } from "./tool-context";
 
+const shownBelow = "A pergunta e as opções aparecem abaixo da sua mensagem. Não escreva mais nada.";
+
 export function askOptionsTool(context: ToolContext) {
   return createTool({
     id: "askOptions",
@@ -26,10 +28,10 @@ export function askOptionsTool(context: ToolContext) {
           return ticket ? [summarizeTicket(ticket)] : [];
         });
         context.recorder.addPart({ type: "ticket_choice", question, tickets });
-        return { shown: tickets.map((ticket) => ticket.ref) };
+        return { shown: tickets.map((ticket) => ticket.ref), instruction: shownBelow };
       }
       context.recorder.addPart({ type: "options", question, options: options.slice(0, 5) });
-      return { shown: options.slice(0, 5) };
+      return { shown: options.slice(0, 5), instruction: shownBelow };
     },
   });
 }

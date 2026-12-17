@@ -18,6 +18,10 @@ export function wrapMessage(message: string): string {
   return `<mensagem>\n${message}\n</mensagem>`;
 }
 
+export function wrapEvent(detail: string): string {
+  return `<evento>${detail}</evento>`;
+}
+
 export function unwrapMessage(text: string): string {
   return /<mensagem>\n([\s\S]*)\n<\/mensagem>/.exec(text)?.[1] ?? text;
 }

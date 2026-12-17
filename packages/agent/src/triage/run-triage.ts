@@ -14,6 +14,12 @@ import { type TriageOutput, triageOutputSchema } from "./triage-schema";
 export const triagePromptVersion = stampPrompt("triage", triageInstructions);
 
 const historyTurns = 8;
+const speakerLabels: Record<ConversationTurn["role"], string> = {
+  employee: "Funcionário",
+  agent: "Assistente",
+  analyst: "Analista",
+  event: "Sistema",
+};
 const timeoutMs = 20_000;
 
 export type TriageInput = {
@@ -71,7 +77,7 @@ export async function runTriage(input: TriageInput): Promise<TriageOutcome> {
 function renderRequest(input: TriageInput): string {
   const transcript = input.history
     .slice(-historyTurns)
-    .map((turn) => `${turn.role === "employee" ? "Funcionário" : "Assistente"}: ${turn.text}`)
+    .map((turn) => `${speakerLabels[turn.role]}: ${turn.text}`)
     .join("\n");
   return [
     `<conversa>\n${transcript || "(sem mensagens anteriores)"}\n</conversa>`,

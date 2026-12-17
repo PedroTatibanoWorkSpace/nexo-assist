@@ -18,6 +18,7 @@ export type ModelProfile = {
   prices: ModelPrices;
   triageOptions: CallOptions;
   responderOptions: CallOptions;
+  canRequireTool: boolean;
 };
 
 const cacheControl = { type: "ephemeral" } as const;
@@ -40,6 +41,7 @@ export const modelCatalog: Record<string, ModelProfile> = {
       structuredOutputMode: "outputFormat",
     },
     responderOptions: { thinking: { type: "disabled" }, effort: "low", cacheControl },
+    canRequireTool: true,
   },
   "claude-haiku-5-5": {
     id: "claude-haiku-5-5",
@@ -56,6 +58,7 @@ export const modelCatalog: Record<string, ModelProfile> = {
       structuredOutputMode: "outputFormat",
     },
     responderOptions: { thinking: { type: "disabled" }, effort: "low", cacheControl },
+    canRequireTool: true,
   },
   "claude-sonnet-5-5": {
     id: "claude-sonnet-5-5",
@@ -72,6 +75,7 @@ export const modelCatalog: Record<string, ModelProfile> = {
       structuredOutputMode: "outputFormat",
     },
     responderOptions: { thinking: { type: "between_tools" }, effort: "low", cacheControl },
+    canRequireTool: false,
   },
 };
 

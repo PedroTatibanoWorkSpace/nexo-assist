@@ -1,4 +1,11 @@
-import type { HandoffReason, Priority, RuleFiring, ToolName, ToolStep } from "@nexo/core";
+import type {
+  HandoffReason,
+  Priority,
+  RuleFiring,
+  TicketRef,
+  ToolName,
+  ToolStep,
+} from "@nexo/core";
 import type { MessagePart } from "../conversation/message-parts";
 
 export type TurnEvent =
@@ -10,7 +17,7 @@ export type TurnEvidence = {
   calledTools: ToolName[];
   overdueTicketRefs: string[];
   draftPriority: Priority | null;
-  requestedHandoff: { reason: HandoffReason; summary: string } | null;
+  requestedHandoff: { reason: HandoffReason; summary: string; ticketRef: TicketRef | null } | null;
   isTicketServiceUnavailable: boolean;
   isDeclined: boolean;
 };

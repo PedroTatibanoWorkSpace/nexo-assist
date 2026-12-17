@@ -8,7 +8,7 @@ import { unwrapMessage } from "../prompts/turn-context";
 import type { TriageOutput } from "../triage/triage-schema";
 
 type ScriptedToolCall = { tool: string; input: Record<string, unknown> };
-type ScriptedStep = { text: string } | { toolCalls: ScriptedToolCall[] };
+type ScriptedStep = { text: string } | { text?: string; toolCalls: ScriptedToolCall[] };
 export type ScriptedReply = { triage: TriageOutput; steps: ScriptedStep[] };
 export type Playbook = (message: string) => ScriptedReply;
 
@@ -59,7 +59,7 @@ function toolCallsMade(options: LanguageModelV4CallOptions): number {
 function nextStep(steps: ScriptedStep[], callsMade: number): ScriptedStep {
   let remaining = callsMade;
   for (const step of steps) {
-    if ("text" in step || remaining < step.toolCalls.length) {
+    if (!("toolCalls" in step) || remaining < step.toolCalls.length) {
       return step;
     }
     remaining -= step.toolCalls.length;
@@ -72,13 +72,15 @@ function toStream(
   firstCallNumber: number,
 ): ReadableStream<LanguageModelV4StreamPart> {
   const parts: LanguageModelV4StreamPart[] = [{ type: "stream-start", warnings: [] }];
-  if ("text" in step) {
+  if (step.text) {
     parts.push(
       { type: "text-start", id: "text" },
       { type: "text-delta", id: "text", delta: step.text },
       { type: "text-end", id: "text" },
-      { type: "finish", finishReason: stop, usage },
     );
+  }
+  if (!("toolCalls" in step)) {
+    parts.push({ type: "finish", finishReason: stop, usage });
   } else {
     parts.push(
       ...step.toolCalls.map(
