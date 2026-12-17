@@ -71,6 +71,7 @@ export function useChatSession(initial: ChatSessionState) {
               setTimeline((entries) => [...entries, { kind: "message", message }]);
               registerDrafts(message.parts, setDrafts);
             }
+            setPending(null);
             setConversation(event.conversation);
             break;
           }
